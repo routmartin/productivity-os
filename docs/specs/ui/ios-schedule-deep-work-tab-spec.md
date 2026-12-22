@@ -85,6 +85,7 @@ Deliver a refined iOS navigation and schedule experience that:
   - Title: `"Daily Link-Map"`.
   - Subtitle: `"Morning-to-bedtime unified circadian trajectory"`.
   - Trailing action: `+` circular button to add a new step.
+- *(Amended 2026-12-21)* The header additionally shows the planner buddy character before the `+` button, and the `+` button and the Routine / Deep Work menu use the hand-drawn style. See `ios-schedule-planner-buddy.md`.
 - Scroll view bottom padding increased from `100pt` to `140pt`:
   ```swift
   .padding(.bottom, 140)
