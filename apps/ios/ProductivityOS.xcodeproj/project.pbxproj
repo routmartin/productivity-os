@@ -14,6 +14,7 @@
 		A02BE2320E1F1D082023DB27 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 6909D02B1CC813556C1746EA /* Foundation.framework */; };
 		AA0000012C7F000100000001 /* ProductivityOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000012C7F000100000001 /* ProductivityOSApp.swift */; };
 		AA0000022C7F000100000001 /* AppColors.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000022C7F000100000001 /* AppColors.swift */; };
+		AA0000682C7F000100000001 /* AppTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000682C7F000100000001 /* AppTheme.swift */; };
 		AA0000032C7F000100000001 /* AppTypography.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000032C7F000100000001 /* AppTypography.swift */; };
 		AA0000042C7F000100000001 /* AppSpacing.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000042C7F000100000001 /* AppSpacing.swift */; };
 		AA0000052C7F000100000001 /* AppCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000052C7F000100000001 /* AppCard.swift */; };
@@ -69,6 +70,7 @@
 		AA0000332C7F000100000001 /* ProjectsViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000342C7F000100000001 /* ProjectsViewModel.swift */; };
 		AA0000342C7F000100000001 /* APILogStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000352C7F000100000001 /* APILogStore.swift */; };
 		AA0000352C7F000100000001 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BB0000362C7F000100000001 /* Assets.xcassets */; };
+		AA0000A02C7F000100000001 /* KantumruyPro.ttf in Resources */ = {isa = PBXBuildFile; fileRef = BB00006C2C7F000100000001 /* KantumruyPro.ttf */; };
 		AA0000362C7F000100000001 /* Goal.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000372C7F000100000001 /* Goal.swift */; };
 		AA0000372C7F000100000001 /* GoalService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000382C7F000100000001 /* GoalService.swift */; };
 		AA0000382C7F000100000001 /* GoalsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000392C7F000100000001 /* GoalsView.swift */; };
@@ -136,6 +138,8 @@
 		AE9BA63F9CF79F9F20412A64 /* FocusLiveActivityWidget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FocusLiveActivityWidget.swift; sourceTree = "<group>"; };
 		BB0000012C7F000100000001 /* ProductivityOSApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProductivityOSApp.swift; sourceTree = "<group>"; };
 		BB0000022C7F000100000001 /* AppColors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppColors.swift; sourceTree = "<group>"; };
+		BB0000682C7F000100000001 /* AppTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTheme.swift; sourceTree = "<group>"; };
+		BB0000692C7F000100000001 /* AppThemeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppThemeTests.swift; sourceTree = "<group>"; };
 		BB0000032C7F000100000001 /* AppTypography.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTypography.swift; sourceTree = "<group>"; };
 		BB0000042C7F000100000001 /* AppSpacing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSpacing.swift; sourceTree = "<group>"; };
 		BB0000052C7F000100000001 /* AppCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppCard.swift; sourceTree = "<group>"; };
@@ -165,6 +169,8 @@
 		BB0000192C7F000100000001 /* FocusCompletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusCompletionView.swift; sourceTree = "<group>"; };
 		BB00001A2C7F000100000001 /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
 		BB00001B2C7F000100000001 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		BB00006C2C7F000100000001 /* KantumruyPro.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = KantumruyPro.ttf; sourceTree = "<group>"; };
+		BB00006D2C7F000100000001 /* AppTypographyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTypographyTests.swift; sourceTree = "<group>"; };
 		BB00001C2C7F000100000001 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
 		BB00001D2C7F000100000001 /* User.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = User.swift; sourceTree = "<group>"; };
 		BB00001E2C7F000100000001 /* Task.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Task.swift; sourceTree = "<group>"; };
@@ -292,6 +298,7 @@
 				70321674605723172E7E3A13 /* Frameworks */,
 				0603461813CBE159AABDF123 /* FocusLiveActivity */,
 				EE0000182C7F000100000001 /* Shared */,
+				EE00001F2C7F000100000001 /* ProductivityOSTests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -366,14 +373,24 @@
 				BB0000232C7F000100000001 /* Info.plist */,
 				BB0000362C7F000100000001 /* Assets.xcassets */,
 				BB0000422C7F000100000001 /* ProductivityOS.entitlements */,
+				EE0000202C7F000100000001 /* Fonts */,
 			);
 			path = Resources;
+			sourceTree = "<group>";
+		};
+		EE0000202C7F000100000001 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				BB00006C2C7F000100000001 /* KantumruyPro.ttf */,
+			);
+			path = Fonts;
 			sourceTree = "<group>";
 		};
 		EE0000082C7F000100000001 /* DesignSystem */ = {
 			isa = PBXGroup;
 			children = (
 				BB0000022C7F000100000001 /* AppColors.swift */,
+				BB0000682C7F000100000001 /* AppTheme.swift */,
 				BB0000032C7F000100000001 /* AppTypography.swift */,
 				BB0000042C7F000100000001 /* AppSpacing.swift */,
 				BB00002C2C7F000100000001 /* AppMotion.swift */,
@@ -616,6 +633,15 @@
 			path = Sheets;
 			sourceTree = "<group>";
 		};
+		EE00001F2C7F000100000001 /* ProductivityOSTests */ = {
+			isa = PBXGroup;
+			children = (
+				BB0000692C7F000100000001 /* AppThemeTests.swift */,
+				BB00006D2C7F000100000001 /* AppTypographyTests.swift */,
+			);
+			path = ProductivityOSTests;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -702,6 +728,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AA0000352C7F000100000001 /* Assets.xcassets in Resources */,
+				AA0000A02C7F000100000001 /* KantumruyPro.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -725,6 +752,7 @@
 			files = (
 				AA0000012C7F000100000001 /* ProductivityOSApp.swift in Sources */,
 				AA0000022C7F000100000001 /* AppColors.swift in Sources */,
+				AA0000682C7F000100000001 /* AppTheme.swift in Sources */,
 				AA0000032C7F000100000001 /* AppTypography.swift in Sources */,
 				AA0000042C7F000100000001 /* AppSpacing.swift in Sources */,
 				AA0000052C7F000100000001 /* AppCard.swift in Sources */,

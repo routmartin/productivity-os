@@ -21,7 +21,7 @@ public enum TaskPriority: String, Codable, CaseIterable, Sendable {
         case .high: return AppColors.priorityHighBackground
         case .medium: return AppColors.priorityMediumBackground
         case .low: return AppColors.priorityLowBackground
-        case .none: return AppColors.surfaceBorder
+        case .none: return AppColors.canvasSecondary
         }
     }
     

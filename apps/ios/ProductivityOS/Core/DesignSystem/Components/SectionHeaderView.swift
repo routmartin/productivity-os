@@ -2,10 +2,15 @@ import SwiftUI
 
 /// Standard section header with uppercase title and optional trailing action
 public struct SectionHeaderView: View {
+    @Environment(\.colorScheme) private var colorScheme
     private let title: String
     private let actionTitle: String?
     private let action: (() -> Void)?
     
+    private var isDark: Bool {
+        colorScheme == .dark
+    }
+
     public init(
         title: String,
         actionTitle: String? = nil,
@@ -20,7 +25,7 @@ public struct SectionHeaderView: View {
         HStack {
             Text(title.uppercased())
                 .font(AppTypography.sectionHeader)
-                .foregroundStyle(AppColors.primary)
+                .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.primary)
                 .tracking(0.8)
             
             Spacer()
@@ -34,10 +39,10 @@ public struct SectionHeaderView: View {
                         Image(systemName: "chevron.right")
                             .font(.system(size: 10, weight: .bold))
                     }
-                    .foregroundStyle(AppColors.textSecondary)
+                    .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
-                    .background(Color.white.opacity(0.8))
+                    .background((isDark ? AppColors.nightSurfaceElevated : AppColors.cozySurfaceHighContrast).opacity(0.8))
                     .clipShape(Capsule())
                 }
             }

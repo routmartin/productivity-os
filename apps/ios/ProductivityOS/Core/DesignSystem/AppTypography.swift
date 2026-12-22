@@ -30,4 +30,31 @@ public enum AppTypography {
     
     /// Number badge (e.g. "01", "02", "03")
     public static let numberBadge = Font.system(size: 15, weight: .bold, design: .rounded)
+
+    /// Task row title
+    public static let taskTitle = Font.system(size: 15, weight: .semibold, design: .default)
+
+    /// Returns true if the given string contains any Khmer or Khmer Symbols Unicode scalars.
+    public static func containsKhmer(_ text: String) -> Bool {
+        text.unicodeScalars.contains { scalar in
+            (0x1780...0x17FF).contains(scalar.value) || (0x19E0...0x19FF).contains(scalar.value)
+        }
+    }
+
+    /// Returns `Kantumruy Pro` for Khmer text and the system font otherwise.
+    public static func adaptiveTitle(
+        for text: String,
+        size: CGFloat = 15,
+        weight: Font.Weight = .semibold
+    ) -> Font {
+        if containsKhmer(text) {
+            return Font.custom("Kantumruy Pro", size: size).weight(weight)
+        }
+        return Font.system(size: size, weight: weight, design: .default)
+    }
+
+    /// Returns extra line spacing for Khmer diacritics/subscripts and `0` otherwise.
+    public static func adaptiveLineSpacing(for text: String) -> CGFloat {
+        containsKhmer(text) ? 4 : 0
+    }
 }

@@ -36,7 +36,8 @@ let package = Package(
                 "Resources/Info.plist",
                 "Resources/Assets.xcassets",
                 "App/ProductivityOSApp.swift",
-                "Resources/ProductivityOS.entitlements"
+                "Resources/ProductivityOS.entitlements",
+                "Resources/Fonts"
             ]
         ),
         .executableTarget(

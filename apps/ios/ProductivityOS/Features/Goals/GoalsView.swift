@@ -5,10 +5,15 @@ import SwiftUI
 /// DesignSystem tokens used by Today / Tasks so the feature belongs to the
 /// same application.
 public struct GoalsView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var viewModel = GoalsViewModel()
 
     public init(viewModel: GoalsViewModel = GoalsViewModel()) {
         _viewModel = State(initialValue: viewModel)
+    }
+
+    private var isDark: Bool {
+        colorScheme == .dark
     }
 
     public var body: some View {
@@ -25,24 +30,11 @@ public struct GoalsView: View {
                 .padding(.top, AppSpacing.sm)
                 .padding(.bottom, 100)
             }
-            .background(AppColors.canvas.ignoresSafeArea())
-            .navigationTitle("Goals & Projects")
+            .background((isDark ? AppColors.nightCanvas : AppColors.canvas).ignoresSafeArea())
             #if os(iOS)
-            .navigationBarTitleDisplayMode(.large)
+            .toolbar(.hidden, for: .navigationBar)
             #endif
-            .toolbar {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        Task { await viewModel.refresh() }
-                    } label: {
-                        Image(systemName: "arrow.clockwise")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(AppColors.primary)
-                    }
-                    .accessibilityLabel("Refresh goals")
-                    .disabled(viewModel.isLoading)
-                }
-            }
+
             .task {
                 if case .idle = viewModel.loadState {
                     await viewModel.loadData()
@@ -65,15 +57,18 @@ public struct GoalsView: View {
     // MARK: - Subviews
 
     private var headerSection: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.xxs) {
-            Text("Goals & Projects")
-                .font(AppTypography.largeTitle)
-                .foregroundStyle(AppColors.textPrimary)
-            Text("Keep your work connected to what matters.")
-                .font(AppTypography.subheadline)
-                .foregroundStyle(AppColors.textSecondary)
+        HStack(alignment: .center) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Goals & Projects")
+                    .font(AppTypography.largeTitle)
+                    .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.textPrimary)
+
+                Text("Keep your work connected to what matters.")
+                    .font(AppTypography.subheadline)
+                    .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
+            }
+            Spacer()
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder
