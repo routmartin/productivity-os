@@ -27,11 +27,11 @@ public enum NetworkLogger {
         let body = bodyValue(from: request.httpBody)
         #endif
 
-        if let url {
-            log.debug("📡 [OUT] \(method, privacy: .public) \(url.absoluteString, privacy: .public)")
-        } else {
-            log.debug("📡 [OUT] \(method, privacy: .public) <unknown>")
-        }
+//        if let url {
+//            log.debug("📡 [OUT] \(method, privacy: .public) \(url.absoluteString, privacy: .public)")
+//        } else {
+//            log.debug("📡 [OUT] \(method, privacy: .public) <unknown>")
+//        }
 
         #if DEBUG
         return APILogStore.shared.recordRequest(
@@ -51,7 +51,7 @@ public enum NetworkLogger {
         let headers = sanitize(headers: response.allHeaderFields.dictionaryString)
         let body = bodyValue(from: data)
 
-        log.debug("✅ [IN] \(status, privacy: .public) \(response.url?.absoluteString ?? "", privacy: .public)")
+//        log.debug("✅ [IN] \(status, privacy: .public) \(response.url?.absoluteString ?? "", privacy: .public)")
 
         #if DEBUG
         Task { @MainActor in
