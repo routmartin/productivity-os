@@ -2,6 +2,7 @@ import Foundation
 import XCTest
 @testable import ProductivityOS
 
+@MainActor
 final class TasksViewModelTests: XCTestCase {
     func testDateSegmentFilterProperties() {
         XCTAssertEqual(TasksViewModel.DateSegmentFilter.allCases, [.today, .upcoming, .backlog, .completed, .all])
@@ -339,5 +340,129 @@ final class TasksViewModelTests: XCTestCase {
 
         let taskDefault = TaskItem(title: "Task 5", estimatedDurationMinutes: nil)
         XCTAssertEqual(taskDefault.formattedDuration, "30m")
+    }
+
+    func testLoadTasksIgnoresCancellationFromIdle() async {
+        let mock = MockAPIClient()
+        mock.defaultResponse = .failure(CancellationError())
+
+        let vm = TasksViewModel(taskService: TaskService(apiClient: mock, cache: APICache()))
+        await vm.loadTasks()
+
+        if case .idle = vm.loadState {
+            // expected
+        } else {
+            XCTFail("Expected .idle after CancellationError from .idle, got \(vm.loadState)")
+        }
+
+        mock.defaultResponse = .failure(URLError(.cancelled))
+        await vm.loadTasks()
+
+        if case .idle = vm.loadState {
+            // expected
+        } else {
+            XCTFail("Expected .idle after URLError(.cancelled) from .idle, got \(vm.loadState)")
+        }
+    }
+
+    func testRefreshPreservesLoadedTasksOnCancellation() async throws {
+        let mock = MockAPIClient()
+        let initialTask = TaskItem(id: UUID(), title: "Initial task", dueDate: TasksViewModel.todayISO, status: .planned)
+        let initialData = try JSONEncoder().encode([initialTask])
+        mock.responsesByPath = [
+            "/api/v1/tasks": .success((initialData, 200)),
+            "/api/v1/tasks/completed": .success((Data("[]".utf8), 200))
+        ]
+
+        let vm = TasksViewModel(taskService: TaskService(apiClient: mock, cache: APICache()))
+        await vm.loadTasks()
+
+        // Simulate pull-to-refresh cancellation (e.g. URLError(.cancelled) on completed tasks)
+        mock.responsesByPath = [
+            "/api/v1/tasks": .success((initialData, 200)),
+            "/api/v1/tasks/completed": .failure(URLError(.cancelled))
+        ]
+        await vm.refresh()
+
+        if case .loaded(let tasks) = vm.loadState {
+            XCTAssertEqual(tasks.map(\.id), [initialTask.id])
+        } else {
+            XCTFail("Expected .loaded to be preserved on URLError(.cancelled), got \(vm.loadState)")
+        }
+
+        // Simulate CancellationError on active tasks
+        mock.responsesByPath = [
+            "/api/v1/tasks": .failure(CancellationError()),
+            "/api/v1/tasks/completed": .success((Data("[]".utf8), 200))
+        ]
+        await vm.refresh()
+
+        if case .loaded(let tasks) = vm.loadState {
+            XCTAssertEqual(tasks.map(\.id), [initialTask.id])
+        } else {
+            XCTFail("Expected .loaded to be preserved on CancellationError, got \(vm.loadState)")
+        }
+    }
+
+    func testRefreshUpdatesTasksOnSuccess() async throws {
+        await APICache.shared.evict(prefix: "/api/v1/tasks")
+        let mock = MockAPIClient()
+        let firstTask = TaskItem(id: UUID(), title: "First task", dueDate: TasksViewModel.todayISO, status: .planned)
+        let secondTask = TaskItem(id: UUID(), title: "Second task", dueDate: TasksViewModel.todayISO, status: .planned)
+
+        mock.responsesByPath = [
+            "/api/v1/tasks": .success((try JSONEncoder().encode([firstTask]), 200)),
+            "/api/v1/tasks/completed": .success((Data("[]".utf8), 200))
+        ]
+
+        let vm = TasksViewModel(taskService: TaskService(apiClient: mock, cache: .shared))
+        await vm.loadTasks()
+
+        mock.responsesByPath = [
+            "/api/v1/tasks": .success((try JSONEncoder().encode([secondTask]), 200)),
+            "/api/v1/tasks/completed": .success((Data("[]".utf8), 200))
+        ]
+        await vm.refresh()
+
+        if case .loaded(let tasks) = vm.loadState {
+            XCTAssertEqual(tasks.map(\.id), [secondTask.id])
+        } else {
+            XCTFail("Expected .loaded with updated tasks, got \(vm.loadState)")
+        }
+        await APICache.shared.evict(prefix: "/api/v1/tasks")
+    }
+
+    func testLoadTasksPreservesFailedStateOnCancellation() async {
+        let mock = MockAPIClient()
+        mock.defaultResponse = .failure(APIError.serverError(statusCode: 500, code: nil, message: "Server down"))
+
+        let vm = TasksViewModel(taskService: TaskService(apiClient: mock, cache: APICache()))
+        await vm.loadTasks()
+
+        let initialErrorMessage: String
+        if case .failed(let message) = vm.loadState {
+            initialErrorMessage = message
+        } else {
+            XCTFail("Expected .failed after server error, got \(vm.loadState)")
+            return
+        }
+
+        mock.defaultResponse = .failure(CancellationError())
+        await vm.loadTasks()
+
+        if case .failed(let message) = vm.loadState {
+            XCTAssertEqual(message, initialErrorMessage)
+        } else {
+            XCTFail("Expected .failed to be preserved after CancellationError, got \(vm.loadState)")
+        }
+
+        mock.defaultResponse = .failure(URLError(.cancelled))
+        await vm.loadTasks()
+
+        if case .failed(let message) = vm.loadState {
+            XCTAssertEqual(message, initialErrorMessage)
+        } else {
+            XCTFail("Expected .failed to be preserved after URLError(.cancelled), got \(vm.loadState)")
+        }
     }
 }

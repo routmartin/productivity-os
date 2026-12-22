@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Task row component matching the approved visual design in `today.png`
 public struct TaskRowView: View {
+    @Environment(\.colorScheme) private var colorScheme
     private let position: Int?
     private let title: String
     private let projectName: String?
@@ -83,6 +84,10 @@ public struct TaskRowView: View {
         return "\(minutes)m"
     }
 
+    private var isDark: Bool {
+        colorScheme == .dark
+    }
+
     private var dueDateInfo: (text: String, isOverdue: Bool)? {
         TasksViewModel.relativeDueDateDescription(dueDate: dueDate)
     }
@@ -94,26 +99,27 @@ public struct TaskRowView: View {
                 if let position {
                     Text(String(format: "%02d", position))
                         .font(AppTypography.numberBadge)
-                        .foregroundStyle(AppColors.primary)
+                        .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                         .frame(width: 26, alignment: .leading)
                 }
                 
-                // Icon square
+                // Icon circle
                 ZStack {
-                    RoundedRectangle(cornerRadius: AppRadius.sm, style: .continuous)
-                        .fill(AppColors.primaryTint)
+                    Circle()
+                        .fill(isDark ? AppColors.nightAccent.opacity(0.15) : AppColors.primaryTint)
                         .frame(width: 40, height: 40)
                     
                     Image(systemName: iconName)
                         .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(AppColors.primary)
+                        .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                 }
                 
                 // Title and metadata
                 VStack(alignment: .leading, spacing: 3) {
                     Text(title)
-                        .font(AppTypography.numberBadge)
-                        .foregroundStyle(AppColors.textPrimary)
+                        .font(AppTypography.adaptiveTitle(for: title))
+                        .lineSpacing(AppTypography.adaptiveLineSpacing(for: title))
+                        .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.textPrimary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
@@ -141,8 +147,8 @@ public struct TaskRowView: View {
                         }
                         .padding(.horizontal, 6)
                         .padding(.vertical, 2)
-                        .background(AppColors.canvasSecondary)
-                        .foregroundStyle(AppColors.textSecondary)
+                        .background(isDark ? AppColors.nightSurfaceElevated : AppColors.canvasSecondary)
+                        .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
                         .clipShape(Capsule())
                         .fixedSize()
                     }
@@ -153,12 +159,16 @@ public struct TaskRowView: View {
                 // Trailing chevron
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(AppColors.textTertiary)
+                    .foregroundStyle(isDark ? AppColors.nightTextTertiary : AppColors.textTertiary)
                     .fixedSize()
             }
             .padding(.horizontal, AppSpacing.sm)
             .padding(.vertical, AppSpacing.sm + 2)
-            .appCardStyle(cornerRadius: AppRadius.lg)
+            .appCardStyle(
+                backgroundColor: isDark ? AppColors.nightSurface : AppColors.surface,
+                borderColor: isDark ? AppColors.nightBorder : AppColors.surfaceBorder,
+                cornerRadius: AppRadius.lg
+            )
         }
         .buttonStyle(ScaleButtonStyle())
         .modifier(TaskRowActionsModifier(
@@ -178,11 +188,11 @@ public struct TaskRowView: View {
             HStack(spacing: 4) {
                 if let project = effectiveProjectName {
                     Circle()
-                        .fill(AppColors.primary)
+                        .fill(isDark ? AppColors.nightAccent : AppColors.primary)
                         .frame(width: 6, height: 6)
                     Text(project)
-                        .font(AppTypography.caption)
-                        .foregroundStyle(AppColors.textSecondary)
+                        .font(AppTypography.adaptiveTitle(for: project, size: 12, weight: .medium))
+                        .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
@@ -190,7 +200,7 @@ public struct TaskRowView: View {
                 if hasProject && hasDueDate {
                     Text("•")
                         .font(AppTypography.caption)
-                        .foregroundStyle(AppColors.textTertiary)
+                        .foregroundStyle(isDark ? AppColors.nightTextTertiary : AppColors.textTertiary)
                         .fixedSize()
                 }
 
@@ -211,7 +221,13 @@ public struct TaskRowView: View {
                 .fontWeight(info.isOverdue ? .semibold : .regular)
                 .lineLimit(1)
         }
-        .foregroundStyle(info.isOverdue ? Color(hex: "FF6B4A") : (info.text == "Today" ? AppColors.primary : AppColors.textSecondary))
+        .foregroundStyle(
+            info.isOverdue
+                ? Color(hex: "FF6B4A")
+                : (info.text == "Today"
+                    ? (isDark ? AppColors.nightAccent : AppColors.primary)
+                    : (isDark ? AppColors.nightTextSecondary : AppColors.textSecondary))
+        )
         .fixedSize(horizontal: true, vertical: false)
     }
 }
@@ -280,10 +296,41 @@ private struct TaskRowActionsModifier: ViewModifier {
 
 /// Priority badge pill component
 public struct PriorityBadge: View {
+    @Environment(\.colorScheme) private var colorScheme
     public let priority: TaskPriority
     
     public init(priority: TaskPriority) {
         self.priority = priority
+    }
+
+    private var isDark: Bool {
+        colorScheme == .dark
+    }
+
+    private var backgroundColor: Color {
+        if isDark {
+            switch priority {
+            case .high: return AppColors.nightPriorityHighBg
+            case .medium: return AppColors.nightPriorityMediumBg
+            case .low: return AppColors.nightPriorityLowBg
+            case .none: return AppColors.nightSurfaceElevated
+            }
+        } else {
+            return priority.backgroundColor
+        }
+    }
+
+    private var foregroundColor: Color {
+        if isDark {
+            switch priority {
+            case .high: return AppColors.nightPriorityHighText
+            case .medium: return AppColors.nightPriorityMediumText
+            case .low: return AppColors.nightPriorityLowText
+            case .none: return AppColors.nightTextSecondary
+            }
+        } else {
+            return priority.foregroundColor
+        }
     }
     
     public var body: some View {
@@ -292,8 +339,8 @@ public struct PriorityBadge: View {
             .fontWeight(.semibold)
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
-            .background(priority.backgroundColor)
-            .foregroundStyle(priority.foregroundColor)
+            .background(backgroundColor)
+            .foregroundStyle(foregroundColor)
             .clipShape(Capsule())
     }
 }

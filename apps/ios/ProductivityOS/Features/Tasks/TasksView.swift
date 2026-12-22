@@ -2,6 +2,7 @@ import SwiftUI
 
 /// Tasks browsing view backed by the real tasks API and Time-Sticky UX paradigm.
 public struct TasksView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @State private var viewModel: TasksViewModel
     @State private var projectsViewModel: ProjectsViewModel
     private var focusViewModel: FocusSessionViewModel?
@@ -23,6 +24,10 @@ public struct TasksView: View {
         self.onSelectTask = onSelectTask
     }
 
+    private var isDark: Bool {
+        colorScheme == .dark
+    }
+
     public var body: some View {
         NavigationStack {
             ScrollView {
@@ -33,16 +38,17 @@ public struct TasksView: View {
                     // Search bar
                     HStack {
                         Image(systemName: "magnifyingglass")
-                            .foregroundStyle(AppColors.textTertiary)
+                            .foregroundStyle(isDark ? AppColors.nightTextTertiary : AppColors.textTertiary)
                         TextField("Search tasks...", text: $viewModel.searchText)
                             .font(AppTypography.body)
+                            .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.textPrimary)
                     }
                     .padding(AppSpacing.sm)
-                    .background(Color.white)
+                    .background(isDark ? AppColors.nightSurfaceElevated : AppColors.canvasSecondary)
                     .clipShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                            .stroke(AppColors.surfaceBorder, lineWidth: 1)
+                            .stroke(isDark ? AppColors.nightBorder : AppColors.surfaceBorder, lineWidth: 1)
                     )
 
                     // Single unified fluid segment bar: Today, Upcoming, Backlog, Done, All
@@ -68,7 +74,7 @@ public struct TasksView: View {
                 .padding(.top, AppSpacing.sm)
                 .padding(.bottom, 140)
             }
-            .background(AppColors.canvas.ignoresSafeArea())
+            .background((isDark ? AppColors.nightCanvas : AppColors.canvas).ignoresSafeArea())
             #if os(iOS)
             .toolbar(.hidden, for: .navigationBar)
             #endif
@@ -89,7 +95,7 @@ public struct TasksView: View {
                 }
             }
             .refreshable {
-                await viewModel.refresh()
+                await Task { await viewModel.refresh() }.value
             }
         }
     }
@@ -99,11 +105,11 @@ public struct TasksView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text("Tasks")
                     .font(AppTypography.largeTitle)
-                    .foregroundStyle(AppColors.textPrimary)
+                    .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.textPrimary)
 
                 Text("Organize, schedule, and execute your commitments")
                     .font(AppTypography.subheadline)
-                    .foregroundStyle(AppColors.textSecondary)
+                    .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
             }
             Spacer()
         }

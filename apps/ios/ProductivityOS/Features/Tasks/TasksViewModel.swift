@@ -3,6 +3,7 @@ import Observation
 
 /// State for the Tasks screen backed by `GET /api/v1/tasks`.
 @Observable
+@MainActor
 public final class TasksViewModel {
     public enum LoadState {
         case idle
@@ -73,8 +74,8 @@ public final class TasksViewModel {
         return formatter
     }()
 
-    public static var todayISO: String {
-        isoDateFormatter.string(from: Date())
+    nonisolated public static var todayISO: String {
+        todayISO(for: Date())
     }
 
     public static var tomorrowISO: String {
@@ -84,7 +85,7 @@ public final class TasksViewModel {
         return isoDateFormatter.string(from: tomorrow)
     }
 
-    public static func todayISO(for date: Date = Date(), calendar: Calendar = .current) -> String {
+    nonisolated public static func todayISO(for date: Date = Date(), calendar: Calendar = .current) -> String {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd"
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -372,7 +373,13 @@ public final class TasksViewModel {
     }
 
     public func loadTasks() async {
-        loadState = .loading
+        let previousState = loadState
+        if case .loaded = previousState {
+            // Keep existing tasks visible while refreshing.
+        } else {
+            loadState = .loading
+        }
+
         do {
             async let activeFetch = taskService.listActiveTasks()
             async let completedFetch = taskService.listCompletedTasks()
@@ -381,8 +388,16 @@ public final class TasksViewModel {
             self.loadState = .loaded(active)
             FocusWidgetPublisher.publish(active)
         } catch {
+            if Self.isCancellation(error) {
+                loadState = previousState
+                return
+            }
             loadState = .failed(FocusSessionViewModel.userMessage(for: error))
         }
+    }
+
+    private static func isCancellation(_ error: Error) -> Bool {
+        error is CancellationError || (error as? URLError)?.code == .cancelled
     }
 
     /// Bypasses the shared `APICache` for the active-tasks list. Pull-to-

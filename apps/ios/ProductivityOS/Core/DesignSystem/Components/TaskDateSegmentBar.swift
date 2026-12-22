@@ -4,9 +4,14 @@ import SwiftUI
 /// Solves native `UISegmentedControl` truncation bugs by using content-adaptive
 /// intrinsic sizing and smooth spring animations.
 public struct TaskDateSegmentBar: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Binding public var selectedSegment: TasksViewModel.DateSegmentFilter
     public let counts: [TasksViewModel.DateSegmentFilter: Int]
     @Namespace private var animation
+
+    private var isDark: Bool {
+        colorScheme == .dark
+    }
 
     public init(
         selectedSegment: Binding<TasksViewModel.DateSegmentFilter>,
@@ -39,10 +44,14 @@ public struct TaskDateSegmentBar: View {
                             .padding(.vertical, 1)
                             .background(
                                 isSelected
-                                    ? AppColors.primary.opacity(0.12)
-                                    : AppColors.canvasSecondary
+                                    ? (isDark ? AppColors.nightAccent.opacity(0.15) : AppColors.primary.opacity(0.12))
+                                    : (isDark ? AppColors.nightSurfaceElevated : AppColors.canvasSecondary)
                             )
-                            .foregroundStyle(isSelected ? AppColors.primary : AppColors.textTertiary)
+                            .foregroundStyle(
+                                isSelected
+                                    ? (isDark ? AppColors.nightAccent : AppColors.primary)
+                                    : (isDark ? AppColors.nightTextSecondary : AppColors.textTertiary)
+                            )
                             .clipShape(Capsule())
                     }
                     .padding(.horizontal, 4)
@@ -51,12 +60,16 @@ public struct TaskDateSegmentBar: View {
                     .background {
                         if isSelected {
                             RoundedRectangle(cornerRadius: AppRadius.sm, style: .continuous)
-                                .fill(AppColors.surface)
-                                .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 2)
+                                .fill(isDark ? AppColors.nightSurfaceElevated : AppColors.surface)
+                                .shadow(color: Color.black.opacity(isDark ? 0.2 : 0.08), radius: 4, x: 0, y: 2)
                                 .matchedGeometryEffect(id: "active_segment_pill", in: animation)
                         }
                     }
-                    .foregroundStyle(isSelected ? AppColors.primary : AppColors.textSecondary)
+                    .foregroundStyle(
+                        isSelected
+                            ? (isDark ? AppColors.nightAccent : AppColors.textPrimary)
+                            : (isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
+                    )
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -66,8 +79,12 @@ public struct TaskDateSegmentBar: View {
             }
         }
         .padding(3)
-        .background(AppColors.canvasSecondary)
+        .background(isDark ? AppColors.nightSurface : AppColors.canvasSecondary)
         .clipShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
+                .stroke(isDark ? AppColors.nightBorder : AppColors.surfaceBorder, lineWidth: 1)
+        )
     }
 }
 

@@ -1,8 +1,10 @@
 import SwiftUI
 
 /// Time-Sticky Anchor Card answering "What should I do right now?" and "What time is it?".
-/// Positioned at the top of the Today tasks view.
+/// Positioned at the top of the Today tasks view with Mooas desk material continuity.
 public struct TimeAnchorCardView: View {
+    @Environment(\.colorScheme) private var colorScheme
+
     public let upNextTask: TaskItem?
     public let isSessionActive: Bool
     public let isSessionPaused: Bool
@@ -12,6 +14,8 @@ public struct TimeAnchorCardView: View {
     public let onStartFocus: (TaskItem) -> Void
     public let onResumeFocus: () -> Void
     public let onBrowseBacklog: () -> Void
+
+    private var isDark: Bool { colorScheme == .dark }
 
     public init(
         upNextTask: TaskItem? = nil,
@@ -60,22 +64,35 @@ public struct TimeAnchorCardView: View {
         TimelineView(.periodic(from: .now, by: 1.0)) { context in
             let date = context.date
             VStack(alignment: .leading, spacing: AppSpacing.sm) {
-                // Live Clock & Circadian Header
+                // Live Clock & Circadian Header with ambient lamp radial glow in dark mode
                 HStack(alignment: .firstTextBaseline) {
-                    Text(Self.clockTimeText(for: date))
-                        .font(.system(size: 28, weight: .bold, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(AppColors.textPrimary)
+                    ZStack(alignment: .leading) {
+                        if isDark {
+                            RadialGradient(
+                                colors: [AppColors.nightAccent.opacity(0.12), Color.clear],
+                                center: .center,
+                                startRadius: 5,
+                                endRadius: 100
+                            )
+                            .frame(width: 140, height: 60)
+                            .allowsHitTesting(false)
+                        }
+
+                        Text(Self.clockTimeText(for: date))
+                            .font(.system(size: 28, weight: .bold, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.textPrimary)
+                    }
 
                     Spacer()
 
                     Text(Self.circadianPhaseText(for: date))
                         .font(AppTypography.caption)
-                        .foregroundStyle(AppColors.textSecondary)
+                        .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
                 }
 
                 Divider()
-                    .background(AppColors.surfaceBorder)
+                    .background(isDark ? AppColors.nightBorder : AppColors.surfaceBorder)
 
                 // Dynamic State Content
                 if isSessionActive || isSessionPaused {
@@ -89,7 +106,11 @@ public struct TimeAnchorCardView: View {
                 }
             }
             .padding(AppSpacing.md)
-            .appCardStyle(cornerRadius: AppRadius.lg)
+            .appCardStyle(
+                backgroundColor: isDark ? AppColors.nightSurface : AppColors.surface,
+                borderColor: isDark ? AppColors.nightBorder : AppColors.surfaceBorder,
+                cornerRadius: AppRadius.lg
+            )
         }
     }
 
@@ -100,7 +121,11 @@ public struct TimeAnchorCardView: View {
             HStack {
                 HStack(spacing: 5) {
                     Circle()
-                        .fill(isSessionActive ? AppColors.success : AppColors.warning)
+                        .fill(
+                            isDark
+                                ? (isSessionActive ? AppColors.nightSage : AppColors.nightGold)
+                                : (isSessionActive ? AppColors.success : AppColors.warning)
+                        )
                         .frame(width: 8, height: 8)
                     Text(isSessionActive ? "HAPPENING NOW" : "FOCUS PAUSED")
                         .font(AppTypography.captionSmall)
@@ -108,8 +133,16 @@ public struct TimeAnchorCardView: View {
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
-                .background(isSessionActive ? AppColors.successTint : AppColors.warningTint)
-                .foregroundStyle(isSessionActive ? AppColors.success : AppColors.warning)
+                .background(
+                    isDark
+                        ? (isSessionActive ? AppColors.nightSage.opacity(0.18) : AppColors.nightGold.opacity(0.18))
+                        : (isSessionActive ? AppColors.successTint : AppColors.warningTint)
+                )
+                .foregroundStyle(
+                    isDark
+                        ? (isSessionActive ? AppColors.nightSage : AppColors.nightGold)
+                        : (isSessionActive ? AppColors.success : AppColors.warning)
+                )
                 .clipShape(Capsule())
 
                 Spacer()
@@ -119,13 +152,13 @@ public struct TimeAnchorCardView: View {
                         .font(AppTypography.caption)
                         .fontWeight(.semibold)
                         .monospacedDigit()
-                        .foregroundStyle(AppColors.primary)
+                        .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                 }
             }
 
             Text(activeTaskTitle ?? "Focus Session")
                 .font(AppTypography.headline)
-                .foregroundStyle(AppColors.textPrimary)
+                .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.textPrimary)
                 .lineLimit(2)
 
             Button(action: onResumeFocus) {
@@ -138,9 +171,19 @@ public struct TimeAnchorCardView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
-                .background(AppColors.primaryGradient)
+                .background(
+                    isDark
+                        ? AppColors.nightAccentGradient
+                        : AppColors.primaryGradient
+                )
                 .foregroundStyle(Color.white)
                 .clipShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
+                .shadow(
+                    color: (isDark ? AppColors.nightAccent : AppColors.primary).opacity(isDark ? 0.3 : 0.24),
+                    radius: 6,
+                    x: 0,
+                    y: 3
+                )
             }
             .buttonStyle(.plain)
             .padding(.top, 4)
@@ -158,8 +201,8 @@ public struct TimeAnchorCardView: View {
                     .fontWeight(.bold)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 3)
-                    .background(AppColors.primaryTint)
-                    .foregroundStyle(AppColors.primary)
+                    .background(isDark ? AppColors.nightGold.opacity(0.18) : AppColors.primaryTint)
+                    .foregroundStyle(isDark ? AppColors.nightGold : AppColors.primary)
                     .clipShape(Capsule())
 
                 Spacer()
@@ -170,12 +213,12 @@ public struct TimeAnchorCardView: View {
                     Text(suggestedWindow)
                         .font(AppTypography.captionSmall)
                 }
-                .foregroundStyle(AppColors.textSecondary)
+                .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
             }
 
             Text(task.title)
                 .font(AppTypography.headline)
-                .foregroundStyle(AppColors.textPrimary)
+                .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.textPrimary)
                 .lineLimit(2)
 
             HStack(spacing: AppSpacing.xs) {
@@ -189,8 +232,8 @@ public struct TimeAnchorCardView: View {
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 3)
-                .background(AppColors.canvasSecondary)
-                .foregroundStyle(AppColors.textSecondary)
+                .background(isDark ? AppColors.nightSurfaceElevated : AppColors.canvasSecondary)
+                .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
                 .clipShape(Capsule())
 
                 if let priority = task.priority {
@@ -200,7 +243,7 @@ public struct TimeAnchorCardView: View {
                 if let project = task.projectName, !project.isEmpty {
                     Text(project)
                         .font(AppTypography.captionSmall)
-                        .foregroundStyle(AppColors.textTertiary)
+                        .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textTertiary)
                         .lineLimit(1)
                 }
             }
@@ -217,10 +260,19 @@ public struct TimeAnchorCardView: View {
                 }
                 .frame(maxWidth: .infinity)
                 .frame(height: 40)
-                .background(AppColors.primaryGradient)
+                .background(
+                    isDark
+                        ? AppColors.nightAccentGradient
+                        : AppColors.primaryGradient
+                )
                 .foregroundStyle(Color.white)
                 .clipShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
-                .shadow(color: AppColors.primary.opacity(0.24), radius: 6, x: 0, y: 3)
+                .shadow(
+                    color: (isDark ? AppColors.nightAccent : AppColors.primary).opacity(isDark ? 0.3 : 0.24),
+                    radius: 6,
+                    x: 0,
+                    y: 3
+                )
             }
             .buttonStyle(.plain)
             .padding(.top, 4)
@@ -234,12 +286,12 @@ public struct TimeAnchorCardView: View {
                     .font(.system(size: 22))
                 Text("All caught up for today!")
                     .font(AppTypography.headline)
-                    .foregroundStyle(AppColors.textPrimary)
+                    .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.textPrimary)
             }
 
             Text("Your schedule is clear. Take a breath or pull tasks from your backlog.")
                 .font(AppTypography.caption)
-                .foregroundStyle(AppColors.textSecondary)
+                .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
 
             Button(action: onBrowseBacklog) {
                 HStack(spacing: 6) {
@@ -251,8 +303,8 @@ public struct TimeAnchorCardView: View {
                 }
                 .padding(.horizontal, AppSpacing.sm)
                 .frame(height: 32)
-                .background(AppColors.primaryTint)
-                .foregroundStyle(AppColors.primary)
+                .background(isDark ? AppColors.nightSurfaceElevated : AppColors.primaryTint)
+                .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                 .clipShape(RoundedRectangle(cornerRadius: AppRadius.sm, style: .continuous))
             }
             .buttonStyle(.plain)
@@ -264,11 +316,11 @@ public struct TimeAnchorCardView: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Ready to plan your day")
                 .font(AppTypography.headline)
-                .foregroundStyle(AppColors.textPrimary)
+                .foregroundStyle(isDark ? AppColors.nightTextPrimary : AppColors.textPrimary)
 
             Text("No tasks scheduled for today. Add a new task or pull from your backlog.")
                 .font(AppTypography.caption)
-                .foregroundStyle(AppColors.textSecondary)
+                .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
 
             Button(action: onBrowseBacklog) {
                 HStack(spacing: 6) {
@@ -280,8 +332,8 @@ public struct TimeAnchorCardView: View {
                 }
                 .padding(.horizontal, AppSpacing.sm)
                 .frame(height: 32)
-                .background(AppColors.primaryTint)
-                .foregroundStyle(AppColors.primary)
+                .background(isDark ? AppColors.nightSurfaceElevated : AppColors.primaryTint)
+                .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                 .clipShape(RoundedRectangle(cornerRadius: AppRadius.sm, style: .continuous))
             }
             .buttonStyle(.plain)
