@@ -9,7 +9,12 @@ final class ScheduleServiceTests: XCTestCase {
     override func setUp() {
         super.setUp()
         mockAPIClient = MockAPIClient()
-        scheduleService = ScheduleService(apiClient: mockAPIClient)
+        scheduleService = ScheduleService(
+            apiClient: mockAPIClient,
+            cache: APICache(),
+            localStore: ScheduleLocalStore(container: try! ScheduleLocalStore.makeInMemoryContainer()),
+            userIdProvider: { "test-user" }
+        )
     }
 
     private var sampleDate: Date {
@@ -86,6 +91,159 @@ final class ScheduleServiceTests: XCTestCase {
 
         let request = try XCTUnwrap(mockAPIClient.recordedRequests.first)
         XCTAssertEqual(request.path, "/api/v1/schedule/2026-11-12")
+    }
+
+    // MARK: - Schedule Caching
+
+    func testLoadScheduleCachesResponseAndSkipsNetworkOnSecondLoad() async throws {
+        let scheduleJSON = """
+        {
+            "date": "2026-11-12",
+            "wakeTime": "06:30",
+            "targetBedtime": "22:30",
+            "projectedBedtime": "22:30",
+            "overflowMinutes": 0,
+            "phases": [],
+            "nodes": [
+                {
+                    "id": "cached-node",
+                    "type": "habit",
+                    "phase": "morning",
+                    "title": "Cached Habit",
+                    "order": 1
+                }
+            ],
+            "edges": []
+        }
+        """
+        mockAPIClient.scriptedResponses = [
+            .success((Data(scheduleJSON.utf8), 200)),
+            .failure(APIError.networkError("Should not be called"))
+        ]
+
+        let first = try await scheduleService.loadSchedule(for: sampleDate)
+        let second = try await scheduleService.loadSchedule(for: sampleDate)
+
+        XCTAssertEqual(first.nodes.first?.id, "cached-node")
+        XCTAssertEqual(second.nodes.first?.id, "cached-node")
+        // A second load for the same date must not hit the network.
+        XCTAssertEqual(mockAPIClient.recordedRequests.count, 1)
+    }
+
+    func testToggleHabitEvictsCachedSchedule() async throws {
+        let scheduleJSON = """
+        {
+            "date": "2026-11-12",
+            "wakeTime": "06:30",
+            "targetBedtime": "22:30",
+            "projectedBedtime": "22:30",
+            "overflowMinutes": 0,
+            "phases": [],
+            "nodes": [
+                {
+                    "id": "cached-node",
+                    "type": "habit",
+                    "phase": "morning",
+                    "title": "Cached Habit",
+                    "order": 1
+                }
+            ],
+            "edges": []
+        }
+        """
+        mockAPIClient.scriptedResponses = [
+            .success((Data(scheduleJSON.utf8), 200))
+        ]
+        _ = try await scheduleService.loadSchedule(for: sampleDate)
+        XCTAssertEqual(mockAPIClient.recordedRequests.count, 1)
+
+        let habitUUID = UUID()
+        let responseJSON = """
+        {
+            "habitId": "\(habitUUID.uuidString)",
+            "completed": true,
+            "streak": 1,
+            "history": [],
+            "updatedEdges": [],
+            "projectedBedtime": "22:30",
+            "overflowMinutes": 0
+        }
+        """
+        mockAPIClient.scriptedResponses = [
+            .success((Data(responseJSON.utf8), 200)),
+            .success((Data(scheduleJSON.utf8), 200))
+        ]
+        _ = try await scheduleService.toggleHabit(habitId: habitUUID, for: sampleDate)
+
+        // Mutation evicted the cache, so reload must fetch again.
+        _ = try await scheduleService.loadSchedule(for: sampleDate)
+
+        let getRequests = mockAPIClient.recordedRequests.filter { $0.method == "GET" }
+        XCTAssertEqual(getRequests.count, 2)
+    }
+
+    func testLoadSchedulePersistsToLocalStoreAndSurvivesServiceRecreation() async throws {
+        let container = try ScheduleLocalStore.makeInMemoryContainer()
+        let store = ScheduleLocalStore(container: container)
+        let userId = "persist-user"
+        let scheduleJSON = """
+        {
+            "date": "2026-11-12",
+            "wakeTime": "06:30",
+            "targetBedtime": "22:30",
+            "projectedBedtime": "22:30",
+            "overflowMinutes": 0,
+            "phases": [],
+            "nodes": [
+                {
+                    "id": "persisted-node",
+                    "type": "habit",
+                    "phase": "morning",
+                    "title": "Persisted Habit",
+                    "order": 1
+                }
+            ],
+            "edges": []
+        }
+        """
+        mockAPIClient.scriptedResponses = [
+            .success((Data(scheduleJSON.utf8), 200)),
+            .failure(APIError.networkError("Should not refetch from network"))
+        ]
+
+        let firstService = ScheduleService(
+            apiClient: mockAPIClient,
+            cache: APICache(),
+            localStore: store,
+            userIdProvider: { userId }
+        )
+        let first = try await firstService.loadSchedule(for: sampleDate)
+        XCTAssertEqual(first.nodes.first?.id, "persisted-node")
+        XCTAssertEqual(mockAPIClient.recordedRequests.count, 1)
+
+        // Simulate an app relaunch: brand-new service + fresh in-memory cache,
+        // same persistent store. Data must come from disk, not the network.
+        let relaunchedService = ScheduleService(
+            apiClient: mockAPIClient,
+            cache: APICache(),
+            localStore: store,
+            userIdProvider: { userId }
+        )
+        let second = try await relaunchedService.loadSchedule(for: sampleDate)
+        XCTAssertEqual(second.nodes.first?.id, "persisted-node")
+        XCTAssertEqual(mockAPIClient.recordedRequests.count, 1)
+    }
+
+    func testLocalStoreIsScopedPerUser() async throws {
+        let store = ScheduleLocalStore(container: try ScheduleLocalStore.makeInMemoryContainer())
+        let payload = Data("schedule".utf8)
+
+        await store.save(payload, userId: "user-a", date: "2026-11-12")
+
+        let userA = await store.load(userId: "user-a", date: "2026-11-12")
+        let userB = await store.load(userId: "user-b", date: "2026-11-12")
+        XCTAssertNotNil(userA)
+        XCTAssertNil(userB)
     }
 
     func testCreateSampleBlueprintContainsFixtureData() {

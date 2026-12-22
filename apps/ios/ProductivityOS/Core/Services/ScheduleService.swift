@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 public protocol ScheduleServicing: Sendable {
     func loadSchedule(for date: Date) async throws -> ScheduleGraph
@@ -7,6 +8,118 @@ public protocol ScheduleServicing: Sendable {
     func updateStep(id: String, payload: UpdateStepPayload, for date: Date) async throws -> ScheduleNode
     func deleteStep(id: String) async throws
     func createDefaultBlueprint(for dateString: String) -> ScheduleGraph
+}
+
+// MARK: - Persistent Local Schedule Store (SwiftData)
+
+/// SwiftData model holding the raw schedule payload for a single
+/// `(user, date)` pair so the schedule survives app launches and does not
+/// require a network round-trip every time it is opened.
+@Model
+public final class CachedSchedule {
+    /// Cache identity: `"<userId>|<yyyy-MM-dd>"`.
+    @Attribute(.unique) public var key: String
+    /// Raw `GET /api/v1/schedule/{date}` JSON response body.
+    public var payload: Data
+    /// When the payload was persisted, used for freshness checks.
+    public var storedAt: Date
+
+    public init(key: String, payload: Data, storedAt: Date = Date()) {
+        self.key = key
+        self.payload = payload
+        self.storedAt = storedAt
+    }
+}
+
+/// Disk-backed persistent schedule cache backed by SwiftData.
+///
+/// Entries are scoped by the authenticated user so switching accounts never
+/// exposes another user's schedule. Reads return the raw response bytes which
+/// `ScheduleService` decodes into `ScheduleGraph`.
+public actor ScheduleLocalStore {
+    public static let shared = ScheduleLocalStore()
+
+    public struct Stored: Sendable {
+        public let data: Data
+        public let storedAt: Date
+    }
+
+    private let container: ModelContainer?
+
+    /// - Parameter container: Optional container injection (tests use an
+    ///   in-memory container). When `nil`, a default on-disk container is used.
+    public init(container: ModelContainer? = nil) {
+        if let container {
+            self.container = container
+        } else {
+            self.container = try? ModelContainer(for: CachedSchedule.self)
+        }
+    }
+
+    /// Builds an isolated in-memory container for tests.
+    public static func makeInMemoryContainer() throws -> ModelContainer {
+        let configuration = ModelConfiguration(isStoredInMemoryOnly: true)
+        return try ModelContainer(for: CachedSchedule.self, configurations: configuration)
+    }
+
+    private static func makeKey(userId: String, date: String) -> String {
+        "\(userId)|\(date)"
+    }
+
+    public func load(userId: String, date: String) -> Stored? {
+        guard let container else { return nil }
+        let context = ModelContext(container)
+        let key = Self.makeKey(userId: userId, date: date)
+        var descriptor = FetchDescriptor<CachedSchedule>(
+            predicate: #Predicate { $0.key == key }
+        )
+        descriptor.fetchLimit = 1
+        guard let entry = try? context.fetch(descriptor).first else { return nil }
+        return Stored(data: entry.payload, storedAt: entry.storedAt)
+    }
+
+    public func save(_ data: Data, userId: String, date: String, now: Date = Date()) {
+        guard let container else { return }
+        let context = ModelContext(container)
+        let key = Self.makeKey(userId: userId, date: date)
+        let descriptor = FetchDescriptor<CachedSchedule>(
+            predicate: #Predicate { $0.key == key }
+        )
+        if let existing = try? context.fetch(descriptor).first {
+            existing.payload = data
+            existing.storedAt = now
+        } else {
+            context.insert(CachedSchedule(key: key, payload: data, storedAt: now))
+        }
+        try? context.save()
+    }
+
+    /// Removes cached schedules for a user. Passing `date` removes just that
+    /// day; `nil` removes every cached day for the user.
+    public func evict(userId: String, date: String? = nil) {
+        guard let container else { return }
+        let context = ModelContext(container)
+        let prefix = "\(userId)|"
+        let all = (try? context.fetch(FetchDescriptor<CachedSchedule>())) ?? []
+        for entry in all {
+            if let date {
+                if entry.key == Self.makeKey(userId: userId, date: date) {
+                    context.delete(entry)
+                }
+            } else if entry.key.hasPrefix(prefix) {
+                context.delete(entry)
+            }
+        }
+        try? context.save()
+    }
+
+    public func evictAll() {
+        guard let container else { return }
+        let context = ModelContext(container)
+        let all = (try? context.fetch(FetchDescriptor<CachedSchedule>())) ?? []
+        all.forEach { context.delete($0) }
+        try? context.save()
+    }
 }
 
 public final class ScheduleService: ScheduleServicing {
@@ -21,32 +134,89 @@ public final class ScheduleService: ScheduleServicing {
     }()
 
     private let apiClient: APIRequesting
+    private let cache: APICache
+    private let localStore: ScheduleLocalStore
+    private let userIdProvider: @Sendable () -> String?
 
-    public init(apiClient: APIRequesting = APIClient.shared) {
+    public init(
+        apiClient: APIRequesting = APIClient.shared,
+        cache: APICache = .shared,
+        localStore: ScheduleLocalStore = .shared,
+        userIdProvider: @Sendable @escaping () -> String? = { AuthSession.shared.currentUser?.id.uuidString }
+    ) {
         self.apiClient = apiClient
+        self.cache = cache
+        self.localStore = localStore
+        self.userIdProvider = userIdProvider
+    }
+
+    private func currentUserId() -> String {
+        userIdProvider() ?? "anonymous"
     }
 
     public func loadSchedule(for date: Date) async throws -> ScheduleGraph {
         let dateString = Self.isoDateFormatter.string(from: date)
+        let endpoint = AppEndpoint.getSchedule(date: dateString)
+        let key = CacheKey(endpoint: endpoint)
+        let userId = currentUserId()
 
+        // 1. In-memory fast path.
+        if let (data, _) = await cache.get(key: key) {
+            return try Self.decodeSchedule(data: data)
+        }
+
+        // 2. Persistent local store (survives app launches) while still fresh.
+        if let stored = await localStore.load(userId: userId, date: dateString),
+           Date().timeIntervalSince(stored.storedAt) < APICache.TTL.schedule,
+           let graph = try? Self.decodeSchedule(data: stored.data) {
+            await cache.set(key: key, data: stored.data, statusCode: 200, ttl: APICache.TTL.schedule)
+            return graph
+        }
+
+        // 3. Network.
         do {
-            let remoteGraph: ScheduleGraph = try await apiClient.request(AppEndpoint.getSchedule(date: dateString))
-            return remoteGraph
+            let (data, response) = try await apiClient.send(endpoint)
+            guard (200...299).contains(response.statusCode) else {
+                throw APIError(statusCode: response.statusCode, data: data)
+            }
+            let graph = try Self.decodeSchedule(data: data)
+            await localStore.save(data, userId: userId, date: dateString)
+            await cache.set(
+                key: key,
+                data: data,
+                statusCode: response.statusCode,
+                ttl: APICache.TTL.schedule
+            )
+            return graph
         } catch let apiError as APIError {
             if case .unauthorized = apiError {
                 throw apiError
             }
-            return createDefaultBlueprint(for: dateString)
+            return await offlineFallback(userId: userId, date: dateString)
         } catch {
-            return createDefaultBlueprint(for: dateString)
+            return await offlineFallback(userId: userId, date: dateString)
         }
+    }
+
+    /// Serves the last persisted schedule for this user/date when the network
+    /// is unavailable, falling back to the empty blueprint only if nothing
+    /// has ever been stored.
+    private func offlineFallback(userId: String, date: String) async -> ScheduleGraph {
+        if let stored = await localStore.load(userId: userId, date: date),
+           let graph = try? Self.decodeSchedule(data: stored.data) {
+            return graph
+        }
+        return createDefaultBlueprint(for: date)
     }
 
     public func toggleHabit(habitId: UUID, for date: Date) async throws -> ToggleHabitResponse {
         let dateString = Self.isoDateFormatter.string(from: date)
         let body = ToggleHabitRequestBody(date: dateString)
         let encoded = try APIClient.encodedBody(body)
-        return try await apiClient.request(AppEndpoint.toggleHabit(id: habitId, body: encoded))
+        let response: ToggleHabitResponse = try await apiClient.request(AppEndpoint.toggleHabit(id: habitId, body: encoded))
+        await cache.evict(prefix: "/api/v1/schedule")
+        await localStore.evict(userId: currentUserId(), date: dateString)
+        return response
     }
 
     public func addStep(_ payload: AddStepPayload, for date: Date) async throws -> ScheduleNode {
@@ -62,7 +232,10 @@ public final class ScheduleService: ScheduleServicing {
             iconName: payload.iconName
         )
         let encoded = try APIClient.encodedBody(body)
-        return try await apiClient.request(AppEndpoint.addScheduleStep(body: encoded))
+        let node: ScheduleNode = try await apiClient.request(AppEndpoint.addScheduleStep(body: encoded))
+        await cache.evict(prefix: "/api/v1/schedule")
+        await localStore.evict(userId: currentUserId(), date: dateString)
+        return node
     }
 
     public func updateStep(id: String, payload: UpdateStepPayload, for date: Date = Date()) async throws -> ScheduleNode {
@@ -78,11 +251,24 @@ public final class ScheduleService: ScheduleServicing {
             date: dateString
         )
         let encoded = try APIClient.encodedBody(body)
-        return try await apiClient.request(AppEndpoint.updateScheduleStep(id: id, body: encoded))
+        let node: ScheduleNode = try await apiClient.request(AppEndpoint.updateScheduleStep(id: id, body: encoded))
+        await cache.evict(prefix: "/api/v1/schedule")
+        await localStore.evict(userId: currentUserId(), date: dateString)
+        return node
     }
 
     public func deleteStep(id: String) async throws {
         _ = try await apiClient.send(AppEndpoint.deleteScheduleStep(id: id))
+        await cache.evict(prefix: "/api/v1/schedule")
+        await localStore.evict(userId: currentUserId())
+    }
+
+    private static func decodeSchedule(data: Data) throws -> ScheduleGraph {
+        do {
+            return try APIClient.jsonDecoder.decode(ScheduleGraph.self, from: data)
+        } catch {
+            throw APIError.decodingError(error.localizedDescription)
+        }
     }
 
     private static func generateHistory(streakDays: Int) -> [HabitStreakDay] {

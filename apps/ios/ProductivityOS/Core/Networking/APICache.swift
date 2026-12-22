@@ -113,5 +113,6 @@ extension APICache {
         public static let topThree: TimeInterval = 60
         public static let focusSessions: TimeInterval = 30
         public static let activeFocusSession: TimeInterval = 10
+        public static let schedule: TimeInterval = 10 * 60
     }
 }
