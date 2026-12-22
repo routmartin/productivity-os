@@ -3,6 +3,10 @@ import Foundation
 
 /// Mock transport for service-level tests. Records requests and returns
 /// scripted results without touching the network.
+///
+/// View models and services issue concurrent requests, so all mutable state
+/// is guarded by a lock to prevent data races on the recorded request array
+/// and the scripted response queues.
 public final class MockAPIClient: APIRequesting, @unchecked Sendable {
     public struct Recorded: Sendable {
         public let method: String
@@ -11,12 +15,32 @@ public final class MockAPIClient: APIRequesting, @unchecked Sendable {
         public let body: Data?
     }
 
-    public private(set) var recordedRequests: [Recorded] = []
+    private let lock = NSLock()
+    private var _recordedRequests: [Recorded] = []
+    private var _responsesByPath: [String: Result<(Data, Int), Error>] = [:]
+    private var _scriptedResponses: [Result<(Data, Int), Error>] = []
+    private var _defaultResponse: Result<(Data, Int), Error> = .success((Data("[]".utf8), 200))
+
+    public var recordedRequests: [Recorded] {
+        lock.withLock { _recordedRequests }
+    }
+
     /// Responses mapped by endpoint path, useful for concurrent fetches to different endpoints.
-    public var responsesByPath: [String: Result<(Data, Int), Error>] = [:]
+    public var responsesByPath: [String: Result<(Data, Int), Error>] {
+        get { lock.withLock { _responsesByPath } }
+        set { lock.withLock { _responsesByPath = newValue } }
+    }
+
     /// Scripted responses consumed in order (one per request).
-    public var scriptedResponses: [Result<(Data, Int), Error>] = []
-    public var defaultResponse: Result<(Data, Int), Error> = .success((Data("[]".utf8), 200))
+    public var scriptedResponses: [Result<(Data, Int), Error>] {
+        get { lock.withLock { _scriptedResponses } }
+        set { lock.withLock { _scriptedResponses = newValue } }
+    }
+
+    public var defaultResponse: Result<(Data, Int), Error> {
+        get { lock.withLock { _defaultResponse } }
+        set { lock.withLock { _defaultResponse = newValue } }
+    }
 
     public init() {}
 
@@ -30,22 +54,23 @@ public final class MockAPIClient: APIRequesting, @unchecked Sendable {
     }
 
     public func send(_ endpoint: Endpoint) async throws -> (Data, HTTPURLResponse) {
-        recordedRequests.append(
-            Recorded(
-                method: endpoint.method.rawValue,
-                path: endpoint.path,
-                queryItems: endpoint.queryItems,
-                body: endpoint.body
+        let outcome: Result<(Data, Int), Error> = lock.withLock {
+            _recordedRequests.append(
+                Recorded(
+                    method: endpoint.method.rawValue,
+                    path: endpoint.path,
+                    queryItems: endpoint.queryItems,
+                    body: endpoint.body
+                )
             )
-        )
 
-        let outcome: Result<(Data, Int), Error>
-        if let pathOutcome = responsesByPath[endpoint.path] {
-            outcome = pathOutcome
-        } else if !scriptedResponses.isEmpty {
-            outcome = scriptedResponses.removeFirst()
-        } else {
-            outcome = defaultResponse
+            if let pathOutcome = _responsesByPath[endpoint.path] {
+                return pathOutcome
+            } else if !_scriptedResponses.isEmpty {
+                return _scriptedResponses.removeFirst()
+            } else {
+                return _defaultResponse
+            }
         }
 
         switch outcome {
