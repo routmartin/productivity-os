@@ -26,9 +26,12 @@ public struct FocusCompletionView: View {
         }
     }
 
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasAppeared = false
     @State private var reflection: Reflection?
+
+    private var isDark: Bool { colorScheme == .dark }
 
     private let focusedDurationSeconds: TimeInterval
     private let taskTitle: String?
@@ -61,7 +64,7 @@ public struct FocusCompletionView: View {
 
     public var body: some View {
         ZStack {
-            AppColors.canvas.ignoresSafeArea()
+            (isDark ? AppColors.cozyCanvasDark : AppColors.canvas).ignoresSafeArea()
 
             VStack(spacing: AppSpacing.lg) {
                 Spacer()
@@ -69,27 +72,27 @@ public struct FocusCompletionView: View {
                 // Completion emblem — calm checkmark
                 ZStack {
                     Circle()
-                        .fill(AppColors.primaryTint)
+                        .fill(isDark ? AppColors.nightAccent.opacity(0.18) : AppColors.primaryTint)
                         .frame(width: 88, height: 88)
 
                     Image(systemName: "checkmark")
                         .font(.system(size: 34, weight: .semibold))
-                        .foregroundStyle(AppColors.primary)
+                        .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                 }
                 .accessibilityHidden(true)
 
                 VStack(spacing: AppSpacing.xs) {
                     Text("Well done")
                         .font(AppTypography.largeTitle)
-                        .foregroundStyle(AppColors.textPrimary)
+                        .foregroundStyle(isDark ? AppColors.flapTextLight : AppColors.textPrimary)
 
                     Text("You stayed focused.")
                         .font(AppTypography.headline)
-                        .foregroundStyle(AppColors.textSecondary)
+                        .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
 
                     Text(Self.formatDetailedDuration(focusedDurationSeconds))
                         .font(AppTypography.heroTimer)
-                        .foregroundStyle(AppColors.primary)
+                        .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                         .padding(.top, AppSpacing.sm)
                 }
 
@@ -97,11 +100,11 @@ public struct FocusCompletionView: View {
                     VStack(spacing: 2) {
                         Text(taskTitle)
                             .font(AppTypography.headline)
-                            .foregroundStyle(AppColors.textPrimary)
+                            .foregroundStyle(isDark ? AppColors.flapTextLight : AppColors.textPrimary)
                         if let projectName {
                             Text(projectName)
                                 .font(AppTypography.caption)
-                                .foregroundStyle(AppColors.textSecondary)
+                                .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
                         }
                     }
                     .padding(.horizontal, AppSpacing.lg)
@@ -146,6 +149,15 @@ public struct FocusCompletionView: View {
 
     private func reflectionChip(_ option: Reflection) -> some View {
         let isSelected = reflection == option
+        let chipBg = isSelected
+            ? (isDark ? AppColors.nightAccent.opacity(0.2) : AppColors.primaryTint)
+            : (isDark ? AppColors.nightSurface : Color.white)
+        let chipBorder = isSelected
+            ? (isDark ? AppColors.nightAccent : AppColors.primary)
+            : (isDark ? AppColors.nightBorder : AppColors.surfaceBorder)
+        let fg = isSelected
+            ? (isDark ? AppColors.nightAccent : AppColors.primary)
+            : (isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
 
         return Button {
             withAnimation(reduceMotion ? nil : AppMotion.micro) {
@@ -161,13 +173,13 @@ public struct FocusCompletionView: View {
             }
             .frame(maxWidth: .infinity)
             .frame(height: 64)
-            .background(isSelected ? AppColors.primaryTint : Color.white)
+            .background(chipBg)
             .clipShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                    .stroke(isSelected ? AppColors.primary : AppColors.surfaceBorder, lineWidth: isSelected ? 2 : 1)
+                    .stroke(chipBorder, lineWidth: isSelected ? 2 : 1)
             )
-            .foregroundStyle(isSelected ? AppColors.primary : AppColors.textSecondary)
+            .foregroundStyle(fg)
         }
         .buttonStyle(ScaleButtonStyle())
         .accessibilityLabel(option.title)

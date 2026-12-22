@@ -3,87 +3,98 @@ import SwiftUI
 
 /// Main coordinator view with iOS 26 Liquid Glass tab bar.
 public struct MainTabView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab: AppTab = .schedule
     @State private var focusViewModel = FocusSessionViewModel()
     @State private var projectsViewModel = ProjectsViewModel()
     @State private var isShowingFocusSheet = false
+    @State private var isFocusCoverPresented = false
+    @State private var isShowingCompletionSheet = false
     @State private var didAppear = false
-    @State private var presentedSessionState: FocusState = .preparing
 
     public init() {}
 
     public var body: some View {
-        TabView(selection: $selectedTab) {
-            Tab(AppTab.schedule.rawValue, systemImage: AppTab.schedule.iconName, value: AppTab.schedule) {
-                ScheduleView()
-            }
+        ZStack(alignment: .bottom) {
+            (colorScheme == .dark ? AppColors.nightCanvas : AppColors.canvas)
+                .ignoresSafeArea()
 
-            Tab(AppTab.goals.rawValue, systemImage: AppTab.goals.iconName, value: AppTab.goals) {
-                GoalsView()
-            }
+            TabView(selection: $selectedTab) {
+                Tab(AppTab.schedule.rawValue, image: AppTab.schedule.assetName, value: AppTab.schedule) {
+                    ScheduleView()
+                }
 
-            Tab(AppTab.tasks.rawValue, systemImage: AppTab.tasks.iconName, value: AppTab.tasks) {
-                TasksView(
-                    projectsViewModel: projectsViewModel,
-                    focusViewModel: focusViewModel,
-                    onResumeFocus: {
-                        focusViewModel.resumeFocus()
-                        presentedSessionState = .running
-                    },
-                    onSelectTask: { task in
-                        focusViewModel.setSelectedTask(task)
-                        isShowingFocusSheet = true
+                Tab(AppTab.goals.rawValue, image: AppTab.goals.assetName, value: AppTab.goals) {
+                    GoalsView()
+                }
+
+                Tab(AppTab.tasks.rawValue, image: AppTab.tasks.assetName, value: AppTab.tasks) {
+                    TasksView(
+                        projectsViewModel: projectsViewModel,
+                        focusViewModel: focusViewModel,
+                        onResumeFocus: {
+                            focusViewModel.resumeFocus()
+                            isFocusCoverPresented = true
+                        },
+                        onSelectTask: { task in
+                            if let duration = task.estimatedDurationMinutes, duration > 0 {
+                                focusViewModel.setSelectedTask(task)
+                                focusViewModel.startFocus()
+                                isFocusCoverPresented = true
+                            } else {
+                                focusViewModel.setSelectedTask(task)
+                                isShowingFocusSheet = true
+                            }
+                        }
+                    )
+                }
+
+                Tab(AppTab.me.rawValue, image: AppTab.me.assetName, value: AppTab.me) {
+                    ProfileView()
+                }
+            }
+            // Selected tab icon + label in brand clay (ios-schedule-planner-buddy AC-007)
+            .tint(AppColors.primary)
+
+            // Floating Mini Focus Bar rendered above the tab bar when a session is active but minimized
+            if (focusViewModel.sessionState.state == .running || focusViewModel.sessionState.state == .paused) && !isFocusCoverPresented {
+                MiniFocusBarView(
+                    viewModel: focusViewModel,
+                    onExpand: {
+                        isFocusCoverPresented = true
                     }
                 )
-            }
-
-            Tab(AppTab.me.rawValue, systemImage: AppTab.me.iconName, value: AppTab.me) {
-                ProfileView()
+                .padding(.horizontal, AppSpacing.md)
+                .padding(.bottom, 64)
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
-        .tabBarMinimizeIfSupported()
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: isFocusCoverPresented)
+        .animation(.spring(response: 0.35, dampingFraction: 0.8), value: focusViewModel.sessionState.state)
         #if os(iOS)
-        .fullScreenCover(
-            isPresented: Binding(
-                get: {
-                    presentedSessionState == .running || presentedSessionState == .paused
-                },
-                set: { isPresenting in
-                    if !isPresenting && focusViewModel.sessionState.state != .completed {
-                        focusViewModel.pauseFocus()
-                    }
-                }
-            )
-        ) {
+        .fullScreenCover(isPresented: $isFocusCoverPresented) {
             ActiveFocusView(
                 viewModel: focusViewModel,
                 projectsViewModel: projectsViewModel,
-                onMinimize: {},
+                onMinimize: {
+                    isFocusCoverPresented = false
+                },
                 onDismiss: {
-                    focusViewModel.cancelFocus()
+                    isFocusCoverPresented = false
                 }
             )
         }
         #else
-        .sheet(
-            isPresented: Binding(
-                get: {
-                    presentedSessionState == .running || presentedSessionState == .paused
-                },
-                set: { isPresenting in
-                    if !isPresenting && focusViewModel.sessionState.state != .completed {
-                        focusViewModel.pauseFocus()
-                    }
-                }
-            )
-        ) {
+        .sheet(isPresented: $isFocusCoverPresented) {
             ActiveFocusView(
                 viewModel: focusViewModel,
                 projectsViewModel: projectsViewModel,
-                onMinimize: {},
+                onMinimize: {
+                    isFocusCoverPresented = false
+                },
                 onDismiss: {
-                    focusViewModel.cancelFocus()
+                    isFocusCoverPresented = false
                 }
             )
         }
@@ -98,16 +109,17 @@ public struct MainTabView: View {
             )
         }
         .sheet(
-            isPresented: Binding(
-                get: { presentedSessionState == .completed },
-                set: { if !$0 { focusViewModel.resetToPreparing() } }
-            )
+            isPresented: $isShowingCompletionSheet,
+            onDismiss: {
+                focusViewModel.resetToPreparing()
+            }
         ) {
             FocusCompletionView(
                 focusedDurationSeconds: focusViewModel.sessionState.elapsedSeconds(),
                 taskTitle: focusViewModel.selectedTask?.title,
                 projectName: focusViewModel.selectedTask.map { projectsViewModel.projectName(for: $0) } ?? nil
             ) {
+                isShowingCompletionSheet = false
                 focusViewModel.resetToPreparing()
                 isShowingFocusSheet = false
             }
@@ -120,20 +132,21 @@ public struct MainTabView: View {
         }
         .onChange(of: focusViewModel.sessionState.state) { _, newState in
             if newState == .running || newState == .paused {
-                isShowingFocusSheet = false
-            }
-            // Delay reflecting the new state so SwiftUI has finished its
-            // initial presentation cycle before we trigger any sheet/cover.
-            Task { @MainActor in
-                try? await Task.sleep(nanoseconds: 150_000_000)
-                if didAppear {
-                    presentedSessionState = newState
+                if isShowingFocusSheet {
+                    isShowingFocusSheet = false
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 200_000_000)
+                        isFocusCoverPresented = true
+                    }
                 }
-            }
-        }
-        .onChange(of: didAppear) { _, appeared in
-            if appeared {
-                presentedSessionState = focusViewModel.sessionState.state
+            } else if newState == .completed {
+                isFocusCoverPresented = false
+                Task { @MainActor in
+                    try? await Task.sleep(nanoseconds: 200_000_000)
+                    isShowingCompletionSheet = true
+                }
+            } else if newState == .cancelled {
+                isFocusCoverPresented = false
             }
         }
         .onChange(of: scenePhase) { _, phase in
@@ -147,7 +160,11 @@ public struct MainTabView: View {
             case "today", "schedule", "deepwork":
                 selectedTab = .schedule
             case "focus":
-                isShowingFocusSheet = true
+                if focusViewModel.sessionState.state == .running || focusViewModel.sessionState.state == .paused {
+                    isFocusCoverPresented = true
+                } else {
+                    isShowingFocusSheet = true
+                }
             case "tasks":
                 selectedTab = .tasks
             case "goals":

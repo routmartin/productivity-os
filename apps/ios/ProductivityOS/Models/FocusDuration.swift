@@ -72,7 +72,7 @@ public struct FocusDuration: Hashable, Codable, Identifiable, Sendable {
         if let match = presets.first(where: { $0.totalSeconds == minutes * 60 }) {
             return match
         }
-        return .unlimited
+        return FocusDuration(totalSeconds: minutes * 60)
     }
 
     /// Inverse of `fromEstimatedMinutes`: rounds seconds back to one of the

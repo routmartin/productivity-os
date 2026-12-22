@@ -42,6 +42,7 @@
 		AA0000172C7F000100000001 /* FocusPreparationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000172C7F000100000001 /* FocusPreparationView.swift */; };
 		AA0000182C7F000100000001 /* ActiveFocusView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000182C7F000100000001 /* ActiveFocusView.swift */; };
 		AA0000192C7F000100000001 /* FocusCompletionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000192C7F000100000001 /* FocusCompletionView.swift */; };
+		AA0000672C7F000100000001 /* MiniFocusBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000672C7F000100000001 /* MiniFocusBarView.swift */; };
 		AA00001A2C7F000100000001 /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00001A2C7F000100000001 /* TasksView.swift */; };
 		AA00001B2C7F000100000001 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00001B2C7F000100000001 /* ProfileView.swift */; };
 		AA00006A2C7F000100000001 /* DailyQuote.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00006A2C7F000100000001 /* DailyQuote.swift */; };
@@ -168,6 +169,7 @@
 		BB0000172C7F000100000001 /* FocusPreparationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusPreparationView.swift; sourceTree = "<group>"; };
 		BB0000182C7F000100000001 /* ActiveFocusView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActiveFocusView.swift; sourceTree = "<group>"; };
 		BB0000192C7F000100000001 /* FocusCompletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusCompletionView.swift; sourceTree = "<group>"; };
+		BB0000672C7F000100000001 /* MiniFocusBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniFocusBarView.swift; sourceTree = "<group>"; };
 		BB00001A2C7F000100000001 /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
 		BB00001B2C7F000100000001 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
 		BB00006A2C7F000100000001 /* DailyQuote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyQuote.swift; sourceTree = "<group>"; };
@@ -497,6 +499,7 @@
 				BB0000172C7F000100000001 /* FocusPreparationView.swift */,
 				BB0000182C7F000100000001 /* ActiveFocusView.swift */,
 				BB0000192C7F000100000001 /* FocusCompletionView.swift */,
+				BB0000672C7F000100000001 /* MiniFocusBarView.swift */,
 				336A992925A7039212BFF8E7 /* LiveActivity */,
 			);
 			path = Focus;
@@ -786,6 +789,7 @@
 				AA0000172C7F000100000001 /* FocusPreparationView.swift in Sources */,
 				AA0000182C7F000100000001 /* ActiveFocusView.swift in Sources */,
 				AA0000192C7F000100000001 /* FocusCompletionView.swift in Sources */,
+				AA0000672C7F000100000001 /* MiniFocusBarView.swift in Sources */,
 				AA00001A2C7F000100000001 /* TasksView.swift in Sources */,
 				AA00001B2C7F000100000001 /* ProfileView.swift in Sources */,
 				AA00006A2C7F000100000001 /* DailyQuote.swift in Sources */,

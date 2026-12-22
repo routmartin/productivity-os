@@ -147,4 +147,61 @@ final class FocusTimerCalculationsTests: XCTestCase {
         vm.addMinutes(5)
         XCTAssertEqual(vm.sessionState.configuredDuration.totalSeconds, 1800)
     }
+
+    func testFromEstimatedMinutesPresets() {
+        XCTAssertEqual(FocusDuration.fromEstimatedMinutes(15).totalSeconds, 900)
+        XCTAssertEqual(FocusDuration.fromEstimatedMinutes(30).totalSeconds, 1800)
+        XCTAssertEqual(FocusDuration.fromEstimatedMinutes(45).totalSeconds, 2700)
+        XCTAssertEqual(FocusDuration.fromEstimatedMinutes(60).totalSeconds, 3600)
+        XCTAssertEqual(FocusDuration.fromEstimatedMinutes(90).totalSeconds, 5400)
+        XCTAssertEqual(FocusDuration.fromEstimatedMinutes(120).totalSeconds, 7200)
+    }
+
+    func testFromEstimatedMinutesArbitraryValues() {
+        let d25 = FocusDuration.fromEstimatedMinutes(25)
+        XCTAssertEqual(d25.totalSeconds, 1500)
+        XCTAssertFalse(d25.isUnlimited)
+        XCTAssertFalse(d25.isPreset)
+        XCTAssertEqual(d25.title, "25m")
+
+        let d50 = FocusDuration.fromEstimatedMinutes(50)
+        XCTAssertEqual(d50.totalSeconds, 3000)
+        XCTAssertFalse(d50.isUnlimited)
+        XCTAssertFalse(d50.isPreset)
+        XCTAssertEqual(d50.title, "50m")
+
+        let d75 = FocusDuration.fromEstimatedMinutes(75)
+        XCTAssertEqual(d75.totalSeconds, 4500)
+        XCTAssertFalse(d75.isUnlimited)
+        XCTAssertFalse(d75.isPreset)
+        XCTAssertEqual(d75.title, "1h 15m")
+    }
+
+    func testFromEstimatedMinutesNilAndNonPositive() {
+        XCTAssertTrue(FocusDuration.fromEstimatedMinutes(nil).isUnlimited)
+        XCTAssertTrue(FocusDuration.fromEstimatedMinutes(0).isUnlimited)
+        XCTAssertTrue(FocusDuration.fromEstimatedMinutes(-10).isUnlimited)
+    }
+
+    @MainActor
+    func testFocusSessionViewModelDirectStartBehavior() {
+        let mock = MockAPIClient()
+        let vm = FocusSessionViewModel(apiClient: mock)
+        let customTask = TaskItem(
+            id: UUID(),
+            title: "Optimize Swift Compiler",
+            priority: .high,
+            estimatedDurationMinutes: 25,
+            status: .planned
+        )
+
+        vm.setSelectedTask(customTask)
+        XCTAssertEqual(vm.selectedDuration.totalSeconds, 1500)
+        XCTAssertFalse(vm.selectedDuration.isUnlimited)
+
+        vm.startFocus()
+        XCTAssertEqual(vm.sessionState.state, .running)
+        XCTAssertEqual(vm.sessionState.configuredDuration.totalSeconds, 1500)
+        XCTAssertEqual(vm.sessionState.selectedTask?.title, "Optimize Swift Compiler")
+    }
 }

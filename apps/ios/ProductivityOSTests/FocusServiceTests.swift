@@ -269,16 +269,15 @@ final class FocusViewModelSyncTests: XCTestCase {
         ))
         XCTAssertEqual(viewModel.selectedDuration, .unlimited)
 
-        // Switching to a task with a non-preset estimate falls back to unlimited
-        // because no chip matches the value exactly; the user can pick a
-        // different duration manually.
+        // Switching to a task with an arbitrary estimate preserves the duration
+        // (AC-003: FocusDuration(totalSeconds: minutes * 60)).
         viewModel.selectedDuration = FocusDuration(totalSeconds: 30 * 60)
         viewModel.setSelectedTask(TaskItem(
             id: UUID(),
             title: "Odd estimate",
             estimatedDurationMinutes: 37
         ))
-        XCTAssertEqual(viewModel.selectedDuration, .unlimited)
+        XCTAssertEqual(viewModel.selectedDuration, FocusDuration(totalSeconds: 37 * 60))
     }
 
     func testPauseRecordsServerPause() async {

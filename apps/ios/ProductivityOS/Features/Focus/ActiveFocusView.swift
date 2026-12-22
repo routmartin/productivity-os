@@ -8,6 +8,7 @@ public struct ActiveFocusView: View {
 
     @State private var hasAppeared = false
     @State private var isAmbientDimmed = false
+    @State private var isShowingStopConfirmation = false
     @State private var inactivityTask: Task<Void, Never>?
 
     @Bindable var viewModel: FocusSessionViewModel
@@ -93,6 +94,19 @@ public struct ActiveFocusView: View {
             } else {
                 wakeUpAndResetTimer()
             }
+        }
+        .confirmationDialog(
+            "Stop Focus Session?",
+            isPresented: $isShowingStopConfirmation,
+            titleVisibility: .visible
+        ) {
+            Button("Stop Session", role: .destructive) {
+                viewModel.cancelFocus()
+                onDismiss()
+            }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Are you sure you want to stop this session? Work done so far will be saved.")
         }
     }
 
@@ -192,11 +206,11 @@ public struct ActiveFocusView: View {
 
             // Right: Clean Info & Controls
             VStack(alignment: .leading, spacing: AppSpacing.md) {
-                // Top close button & mode pill
+                // Top minimize button & mode pill
                 HStack {
                     modeBadgePill
                     Spacer()
-                    closeButton
+                    minimizeButton
                 }
 
                 if let syncError = viewModel.syncErrorMessage {
@@ -245,6 +259,9 @@ public struct ActiveFocusView: View {
 
     private var topBar: some View {
         HStack {
+            Color.clear
+                .frame(width: 36, height: 36)
+
             Spacer()
 
             Text("FOCUS")
@@ -254,23 +271,23 @@ public struct ActiveFocusView: View {
 
             Spacer()
 
-            closeButton
+            minimizeButton
         }
     }
 
-    private var closeButton: some View {
+    private var minimizeButton: some View {
         Button(action: {
             wakeUpAndResetTimer()
-            onDismiss()
+            onMinimize()
         }) {
-            Image(systemName: "xmark")
+            Image(systemName: "chevron.down")
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(Color.white.opacity(0.85))
                 .frame(width: 36, height: 36)
                 .background(Color.white.opacity(0.12))
                 .clipShape(Circle())
         }
-        .accessibilityLabel("Dismiss focus screen")
+        .accessibilityLabel("Minimize focus screen")
     }
 
     private var taskHeaderView: some View {
@@ -401,7 +418,7 @@ public struct ActiveFocusView: View {
                 accentColor: Color.white.opacity(0.6)
             ) {
                 wakeUpAndResetTimer()
-                viewModel.cancelFocus()
+                isShowingStopConfirmation = true
             }
         }
     }

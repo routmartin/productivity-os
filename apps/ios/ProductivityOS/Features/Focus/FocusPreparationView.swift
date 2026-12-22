@@ -3,6 +3,7 @@ import UserNotifications
 
 /// Focus Preparation View matching `1. FOCUS PREPARATION` in `focsu-flow.png`
 public struct FocusPreparationView: View {
+    @Environment(\.colorScheme) private var colorScheme
     @Bindable var viewModel: FocusSessionViewModel
     private let projectsViewModel: ProjectsViewModel
     private let onDismiss: () -> Void
@@ -17,6 +18,8 @@ public struct FocusPreparationView: View {
         self.onDismiss = onDismiss
     }
 
+    private var isDark: Bool { colorScheme == .dark }
+
     private var resolvedProjectName: String? {
         guard let task = viewModel.selectedTask else { return nil }
         return projectsViewModel.projectName(for: task)
@@ -30,11 +33,11 @@ public struct FocusPreparationView: View {
                     Button(action: onDismiss) {
                         Image(systemName: "xmark")
                             .font(.system(size: 14, weight: .bold))
-                            .foregroundStyle(AppColors.textPrimary)
+                            .foregroundStyle(isDark ? AppColors.flapTextLight : AppColors.textPrimary)
                             .frame(width: 36, height: 36)
-                            .background(Color.white)
+                            .background(isDark ? AppColors.nightSurfaceElevated : Color.white)
                             .clipShape(Circle())
-                            .shadow(color: Color.black.opacity(0.06), radius: 6, x: 0, y: 2)
+                            .shadow(color: Color.black.opacity(isDark ? 0.2 : 0.06), radius: 6, x: 0, y: 2)
                     }
                     Spacer()
                 }
@@ -44,18 +47,18 @@ public struct FocusPreparationView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("Ready to focus?")
                         .font(AppTypography.largeTitle)
-                        .foregroundStyle(AppColors.textPrimary)
+                        .foregroundStyle(isDark ? AppColors.flapTextLight : AppColors.textPrimary)
                     
                     Text("You're about to protect your most valuable time.")
                         .font(AppTypography.subheadline)
-                        .foregroundStyle(AppColors.textSecondary)
+                        .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
                 }
                 
                 // MARK: - Selected Task Card & Metadata
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     Text("SELECTED TASK")
                         .font(AppTypography.sectionHeader)
-                        .foregroundStyle(AppColors.primary)
+                        .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                     
                     if let task = viewModel.selectedTask {
                         TaskRowView(
@@ -76,7 +79,7 @@ public struct FocusPreparationView: View {
                             } ?? "—"
                         )
                         
-                        Divider().background(AppColors.surfaceBorder)
+                        Divider().background(isDark ? AppColors.nightBorder : AppColors.surfaceBorder)
                         
                         metadataRow(
                             icon: "folder",
@@ -84,14 +87,18 @@ public struct FocusPreparationView: View {
                             value: resolvedProjectName ?? "—"
                         )
                     }
-                    .appCardStyle(cornerRadius: AppRadius.md)
+                    .appCardStyle(
+                        backgroundColor: isDark ? AppColors.nightSurface : AppColors.surface,
+                        borderColor: isDark ? AppColors.nightBorder : AppColors.surfaceBorder,
+                        cornerRadius: AppRadius.md
+                    )
                 }
                 
                 // MARK: - Focus Duration Selector Chips
                 VStack(alignment: .leading, spacing: AppSpacing.sm) {
                     Text("FOCUS DURATION")
                         .font(AppTypography.sectionHeader)
-                        .foregroundStyle(AppColors.primary)
+                        .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
 
                     // Mirrors the task estimate menu on web/API: 6 preset
                     // lengths plus "No estimate" (unlimited). Pre-selected
@@ -109,16 +116,16 @@ public struct FocusPreparationView: View {
                         HStack(spacing: 4) {
                             Image(systemName: "sparkles")
                                 .font(.system(size: 12, weight: .semibold))
-                                .foregroundStyle(AppColors.primary)
+                                .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                             Text("Tip")
                                 .font(AppTypography.caption)
                                 .fontWeight(.bold)
-                                .foregroundStyle(AppColors.primary)
+                                .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                         }
                         
                         Text("Turn on Do Not Disturb to minimize distractions and stay in the zone.")
                             .font(AppTypography.caption)
-                            .foregroundStyle(AppColors.textSecondary)
+                            .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
                             .lineLimit(2)
                     }
                     
@@ -126,8 +133,8 @@ public struct FocusPreparationView: View {
                     
                     Toggle("", isOn: $viewModel.isDoNotDisturbEnabled)
                         .labelsHidden()
-                        .tint(AppColors.primary)
-                        .onChange(of: viewModel.isDoNotDisturbEnabled) {old, enabled in
+                        .tint(isDark ? AppColors.nightAccent : AppColors.primary)
+                        .onChange(of: viewModel.isDoNotDisturbEnabled) { old, enabled in
                             #if os(iOS)
                             if enabled {
                                 // Apple does not expose a public API to toggle system DND programmatically.
@@ -140,7 +147,11 @@ public struct FocusPreparationView: View {
                         }
                 }
                 .padding(AppSpacing.md)
-                .appCardStyle(cornerRadius: AppRadius.lg)
+                .appCardStyle(
+                    backgroundColor: isDark ? AppColors.nightSurface : AppColors.surface,
+                    borderColor: isDark ? AppColors.nightBorder : AppColors.surfaceBorder,
+                    cornerRadius: AppRadius.lg
+                )
                 
                 // MARK: - Server sync feedback
                 if let syncError = viewModel.syncErrorMessage {
@@ -150,11 +161,15 @@ public struct FocusPreparationView: View {
                             .foregroundStyle(Color(hex: "FF6B4A"))
                         Text(syncError)
                             .font(AppTypography.caption)
-                            .foregroundStyle(AppColors.textSecondary)
+                            .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
                         Spacer()
                     }
                     .padding(AppSpacing.sm)
-                    .appCardStyle(cornerRadius: AppRadius.md)
+                    .appCardStyle(
+                        backgroundColor: isDark ? AppColors.nightSurface : AppColors.surface,
+                        borderColor: isDark ? AppColors.nightBorder : AppColors.surfaceBorder,
+                        cornerRadius: AppRadius.md
+                    )
                 }
 
                 // MARK: - Primary Action Button
@@ -168,7 +183,7 @@ public struct FocusPreparationView: View {
             }
             .padding(AppSpacing.lg)
         }
-        .background(AppColors.canvas.ignoresSafeArea())
+        .background((isDark ? AppColors.cozyCanvasDark : AppColors.canvas).ignoresSafeArea())
         .onChange(of: viewModel.selectedTask?.id) { _, _ in
             // Re-sync the selected chip whenever the bound task changes
             // (e.g. user opens the screen with a different task already
@@ -182,6 +197,18 @@ public struct FocusPreparationView: View {
     @ViewBuilder
     private func durationChip(for duration: FocusDuration) -> some View {
         let isSelected = viewModel.selectedDuration == duration
+        let chipBg = isSelected
+            ? (isDark ? AppColors.nightAccent.opacity(0.2) : AppColors.primaryTint)
+            : (isDark ? AppColors.nightSurface : AppColors.surface)
+        let chipBorder = isSelected
+            ? (isDark ? AppColors.nightAccent : AppColors.primary)
+            : (isDark ? AppColors.nightBorder : AppColors.surfaceBorder)
+        let fg = isSelected
+            ? (isDark ? AppColors.nightAccent : AppColors.primary)
+            : (isDark ? AppColors.flapTextLight : AppColors.textPrimary)
+        let subFg = isSelected
+            ? (isDark ? AppColors.nightAccent : AppColors.primary)
+            : (isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
 
         Button {
             withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
@@ -192,31 +219,31 @@ public struct FocusPreparationView: View {
                 if duration.isUnlimited {
                     Image(systemName: "infinity")
                         .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(isSelected ? AppColors.primary : AppColors.textPrimary)
+                        .foregroundStyle(fg)
                 } else {
                     Text(duration.title)
                         .font(AppTypography.headline)
-                        .foregroundStyle(isSelected ? AppColors.primary : AppColors.textPrimary)
+                        .foregroundStyle(fg)
                         .multilineTextAlignment(.center)
                 }
 
                 Text(duration.subtitle)
                     .font(AppTypography.captionSmall)
-                    .foregroundStyle(isSelected ? AppColors.primary : AppColors.textSecondary)
+                    .foregroundStyle(subFg)
             }
             .frame(width: 80)
             .frame(height: 68)
-            .background(isSelected ? AppColors.primaryTint : AppColors.surface)
+            .background(chipBg)
             .clipShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
             .overlay(
                 RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                    .stroke(isSelected ? AppColors.primary : AppColors.surfaceBorder, lineWidth: isSelected ? 2 : 1)
+                    .stroke(chipBorder, lineWidth: isSelected ? 2 : 1)
             )
             .overlay(alignment: .topTrailing) {
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.system(size: 14, weight: .bold))
-                        .foregroundStyle(AppColors.primary)
+                        .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                         .padding(6)
                 }
             }
@@ -228,23 +255,23 @@ public struct FocusPreparationView: View {
         HStack {
             Image(systemName: icon)
                 .font(.system(size: 14, weight: .medium))
-                .foregroundStyle(AppColors.primary)
+                .foregroundStyle(isDark ? AppColors.nightAccent : AppColors.primary)
                 .frame(width: 24)
             
             Text(label)
                 .font(AppTypography.subheadline)
-                .foregroundStyle(AppColors.textPrimary)
+                .foregroundStyle(isDark ? AppColors.flapTextLight : AppColors.textPrimary)
             
             Spacer()
             
             Text(value)
                 .font(AppTypography.subheadline)
                 .fontWeight(.medium)
-                .foregroundStyle(AppColors.textSecondary)
+                .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textSecondary)
             
             Image(systemName: "chevron.right")
                 .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(AppColors.textTertiary)
+                .foregroundStyle(isDark ? AppColors.nightTextSecondary : AppColors.textTertiary)
         }
         .padding(.horizontal, AppSpacing.md)
         .padding(.vertical, AppSpacing.sm + 2)

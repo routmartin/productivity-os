@@ -166,3 +166,119 @@ final class DurationFormattingTests: XCTestCase {
         XCTAssertEqual(FocusCompletionView.formatDetailedDuration(0), "0s")
     }
 }
+
+@MainActor
+final class FocusDirectStartAndEnhancedUXTests: XCTestCase {
+    private var mock: MockAPIClient!
+    private var viewModel: FocusSessionViewModel!
+
+    override func setUp() {
+        super.setUp()
+        mock = MockAPIClient()
+        viewModel = FocusSessionViewModel(apiClient: mock)
+    }
+
+    /// AC-001: Direct focus start initializes session with duration and enters .running
+    func testAC001_DirectFocusStartForTaskWithDuration() {
+        let task = TaskItem(
+            id: UUID(),
+            title: "Write Architecture Spec",
+            priority: .high,
+            estimatedDurationMinutes: 45,
+            status: .planned
+        )
+
+        viewModel.setSelectedTask(task)
+        XCTAssertEqual(viewModel.selectedDuration.totalSeconds, 2700)
+        XCTAssertFalse(viewModel.selectedDuration.isUnlimited)
+
+        viewModel.startFocus()
+        XCTAssertEqual(viewModel.sessionState.state, .running)
+        XCTAssertEqual(viewModel.sessionState.configuredDuration.totalSeconds, 2700)
+    }
+
+    /// AC-002: Tasks with nil or non-positive estimates fallback to unlimited
+    func testAC002_PreparationFallbackForUntimedTask() {
+        let untimedTask = TaskItem(
+            id: UUID(),
+            title: "Open-ended Research",
+            priority: .medium,
+            estimatedDurationMinutes: nil,
+            status: .planned
+        )
+
+        viewModel.setSelectedTask(untimedTask)
+        XCTAssertTrue(viewModel.selectedDuration.isUnlimited)
+
+        let zeroTask = TaskItem(
+            id: UUID(),
+            title: "Quick check",
+            priority: .low,
+            estimatedDurationMinutes: 0,
+            status: .planned
+        )
+
+        viewModel.setSelectedTask(zeroTask)
+        XCTAssertTrue(viewModel.selectedDuration.isUnlimited)
+    }
+
+    /// AC-003: Non-preset arbitrary minute values are preserved exactly
+    func testAC003_ArbitraryDurationPreservation() {
+        let d25 = FocusDuration.fromEstimatedMinutes(25)
+        XCTAssertEqual(d25.totalSeconds, 1500)
+        XCTAssertFalse(d25.isUnlimited)
+
+        let d50 = FocusDuration.fromEstimatedMinutes(50)
+        XCTAssertEqual(d50.totalSeconds, 3000)
+
+        let d75 = FocusDuration.fromEstimatedMinutes(75)
+        XCTAssertEqual(d75.totalSeconds, 4500)
+    }
+
+    /// AC-004: Minimizing does not pause or cancel the active timer
+    func testAC004_NonDestructiveMinimization_TimerContinuesRunning() {
+        let task = SampleData.taskAuth
+        viewModel.setSelectedTask(task)
+        let startTime = Date(timeIntervalSince1970: 50_000)
+        viewModel.sessionState.start(task: task, duration: FocusDuration(totalSeconds: 1500), at: startTime)
+
+        // Active focus view minimization simulates setting isFocusCoverPresented = false
+        // The underlying sessionState must remain .running
+        XCTAssertEqual(viewModel.sessionState.state, .running)
+
+        // 10 seconds pass while minimized
+        let tenSecondsLater = startTime.addingTimeInterval(10)
+        XCTAssertEqual(viewModel.sessionState.elapsedSeconds(at: tenSecondsLater), 10)
+        XCTAssertEqual(viewModel.sessionState.remainingSeconds(at: tenSecondsLater), 1490)
+        XCTAssertEqual(viewModel.sessionState.state, .running)
+    }
+
+    /// AC-005: Play/Pause toggles state accurately for mini-bar controls
+    func testAC005_MiniFocusBarPlaybackToggle() {
+        let task = SampleData.taskAuth
+        viewModel.setSelectedTask(task)
+        viewModel.startFocus()
+        XCTAssertEqual(viewModel.sessionState.state, .running)
+
+        // Mini bar pause button
+        viewModel.pauseFocus()
+        XCTAssertEqual(viewModel.sessionState.state, .paused)
+
+        // Mini bar resume button
+        viewModel.resumeFocus()
+        XCTAssertEqual(viewModel.sessionState.state, .running)
+    }
+
+    /// AC-006: Stopping an active session cancels and halts the session
+    func testAC006_StopConfirmationAndCancellation() {
+        let task = SampleData.taskAuth
+        viewModel.setSelectedTask(task)
+        viewModel.startFocus()
+        XCTAssertEqual(viewModel.sessionState.state, .running)
+
+        // User confirms Stop dialog
+        viewModel.cancelFocus()
+        XCTAssertEqual(viewModel.sessionState.state, .cancelled)
+        XCTAssertNotNil(viewModel.sessionState.endTime)
+    }
+}
