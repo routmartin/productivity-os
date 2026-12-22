@@ -44,6 +44,7 @@
 		AA0000192C7F000100000001 /* FocusCompletionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000192C7F000100000001 /* FocusCompletionView.swift */; };
 		AA00001A2C7F000100000001 /* TasksView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00001A2C7F000100000001 /* TasksView.swift */; };
 		AA00001B2C7F000100000001 /* ProfileView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00001B2C7F000100000001 /* ProfileView.swift */; };
+		AA00006A2C7F000100000001 /* DailyQuote.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00006A2C7F000100000001 /* DailyQuote.swift */; };
 		AA00001C2C7F000100000001 /* MainTabView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00001C2C7F000100000001 /* MainTabView.swift */; };
 		AA00001D2C7F000100000001 /* User.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00001D2C7F000100000001 /* User.swift */; };
 		AA00001E2C7F000100000001 /* Task.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB00001E2C7F000100000001 /* Task.swift */; };
@@ -169,6 +170,8 @@
 		BB0000192C7F000100000001 /* FocusCompletionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusCompletionView.swift; sourceTree = "<group>"; };
 		BB00001A2C7F000100000001 /* TasksView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TasksView.swift; sourceTree = "<group>"; };
 		BB00001B2C7F000100000001 /* ProfileView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileView.swift; sourceTree = "<group>"; };
+		BB00006A2C7F000100000001 /* DailyQuote.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyQuote.swift; sourceTree = "<group>"; };
+		BB00006B2C7F000100000001 /* DailyQuoteTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyQuoteTests.swift; sourceTree = "<group>"; };
 		BB00006C2C7F000100000001 /* KantumruyPro.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = KantumruyPro.ttf; sourceTree = "<group>"; };
 		BB00006D2C7F000100000001 /* AppTypographyTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppTypographyTests.swift; sourceTree = "<group>"; };
 		BB00001C2C7F000100000001 /* MainTabView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainTabView.swift; sourceTree = "<group>"; };
@@ -513,6 +516,7 @@
 			isa = PBXGroup;
 			children = (
 				BB00001B2C7F000100000001 /* ProfileView.swift */,
+				BB00006A2C7F000100000001 /* DailyQuote.swift */,
 				BB00003D2C7F000100000001 /* DevAPIRequestLogView.swift */,
 			);
 			path = Profile;
@@ -638,6 +642,7 @@
 			children = (
 				BB0000692C7F000100000001 /* AppThemeTests.swift */,
 				BB00006D2C7F000100000001 /* AppTypographyTests.swift */,
+				BB00006B2C7F000100000001 /* DailyQuoteTests.swift */,
 			);
 			path = ProductivityOSTests;
 			sourceTree = "<group>";
@@ -783,6 +788,7 @@
 				AA0000192C7F000100000001 /* FocusCompletionView.swift in Sources */,
 				AA00001A2C7F000100000001 /* TasksView.swift in Sources */,
 				AA00001B2C7F000100000001 /* ProfileView.swift in Sources */,
+				AA00006A2C7F000100000001 /* DailyQuote.swift in Sources */,
 				AA00003C2C7F000100000001 /* DevAPIRequestLogView.swift in Sources */,
 				AA00003D2C7F000100000001 /* TaskEditSheet.swift in Sources */,
 				AA00001C2C7F000100000001 /* MainTabView.swift in Sources */,
