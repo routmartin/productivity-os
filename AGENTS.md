@@ -99,9 +99,13 @@ The AI engineering team consists of specialized autonomous agents:
 
 ### Coordinator Invariant
 
-The Coordinator is strictly an orchestrator and reviewer.
-The Coordinator MUST NEVER use `write_file` or `edit_file` on application code (`apps/**`).
-ALL code modifications in Phase 3 MUST be delegated to `backend`, `frontend`, or `ios-engineer` subagents.
+This invariant applies to multi-target work: changes that span more than one of `apps/api`, `apps/web`, and `apps/ios`.
+
+For multi-target work, the Coordinator is strictly an orchestrator and reviewer:
+- The Coordinator MUST NEVER edit application code (`apps/**`) directly.
+- ALL code modifications in Phase 3 MUST be delegated to `backend`, `frontend`, or `ios-engineer` subagents.
+
+For single-target work, the agent handling the request may edit application code directly, without subagents. The specification, approval, testing, and review rules in this file still apply.
 
 ### 4-Phase Orchestration Lifecycle
 
