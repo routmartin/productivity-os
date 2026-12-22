@@ -17,6 +17,17 @@ public enum AppTab: String, CaseIterable, Identifiable {
         case .me: return "person.fill"
         }
     }
+
+    /// Hand-drawn template icon in Assets.xcassets, used by the system tab bar
+    /// (ios-schedule-planner-buddy AC-007). `iconName` stays for `CustomTabBar`.
+    public var assetName: String {
+        switch self {
+        case .schedule: return "tab-schedule"
+        case .goals: return "tab-goals"
+        case .tasks: return "tab-tasks"
+        case .me: return "tab-me"
+        }
+    }
 }
 
 /// Custom bottom tab navigation bar matching `today.png`

@@ -16,6 +16,14 @@ final class AppTabTests: XCTestCase {
         }
     }
 
+    func testAppTabHandDrawnAssetNames() {
+        XCTAssertEqual(AppTab.schedule.assetName, "tab-schedule")
+        XCTAssertEqual(AppTab.goals.assetName, "tab-goals")
+        XCTAssertEqual(AppTab.tasks.assetName, "tab-tasks")
+        XCTAssertEqual(AppTab.me.assetName, "tab-me")
+        XCTAssertEqual(Set(AppTab.allCases.map(\.assetName)).count, AppTab.allCases.count, "Each tab needs its own icon")
+    }
+
     func testScheduleTabCases() {
         let tabs = ScheduleTab.allCases
         XCTAssertEqual(tabs.count, 2, "Expected exactly 2 schedule tabs")
