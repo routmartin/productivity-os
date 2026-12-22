@@ -25,6 +25,7 @@ public final class TodayViewModel {
     private let taskService: TaskService
     private let topThreeService: TopThreeService
     private let focusService: FocusService
+    private let scheduleService: ScheduleServicing
     private let authSession: AuthSession
 
     /// Loaded tasks cache so Top 3 selections pass full TaskItems into Focus.
@@ -36,11 +37,13 @@ public final class TodayViewModel {
         authSession: AuthSession = .shared,
         preloadTasks: [TaskItem]? = nil,
         preloadTopThree: [TaskItem]? = nil,
-        preloadSessions: [FocusSession]? = nil
+        preloadSessions: [FocusSession]? = nil,
+        scheduleService: ScheduleServicing = ScheduleService.shared
     ) {
         self.taskService = TaskService(apiClient: apiClient)
         self.topThreeService = TopThreeService(apiClient: apiClient)
         self.focusService = FocusService(apiClient: apiClient)
+        self.scheduleService = scheduleService
         self.authSession = authSession
         self.userName = authSession.currentUser?.displayName ?? "Rout"
 
@@ -79,7 +82,11 @@ public final class TodayViewModel {
             let (topThreeItems, loadedTasks, loadedSessions) = try await (topThree, tasks, sessions)
             self.availableTasks = loadedTasks
             self.loadedSessions = loadedSessions
-            FocusWidgetPublisher.publish(loadedTasks)
+
+            // Keep the Home Screen widget on the schedule near the current time.
+            if let graph = try? await scheduleService.loadSchedule(for: Date()) {
+                FocusWidgetPublisher.publish(graph)
+            }
 
             self.topThreeTasks = topThreeItems
                 .filter { !$0.isDeleted && !$0.isCancelled }

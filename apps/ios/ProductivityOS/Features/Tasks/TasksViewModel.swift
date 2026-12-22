@@ -386,7 +386,6 @@ public final class TasksViewModel {
             let (active, completed) = try await (activeFetch, completedFetch)
             self.completedTasks = completed
             self.loadState = .loaded(active)
-            FocusWidgetPublisher.publish(active)
         } catch {
             if Self.isCancellation(error) {
                 loadState = previousState
@@ -415,7 +414,6 @@ public final class TasksViewModel {
         if let index = tasks.firstIndex(where: { $0.id == task.id }) {
             tasks[index] = task
             loadState = .loaded(tasks)
-            FocusWidgetPublisher.publish(tasks)
         }
         if let compIndex = completedTasks.firstIndex(where: { $0.id == task.id }) {
             completedTasks[compIndex] = task

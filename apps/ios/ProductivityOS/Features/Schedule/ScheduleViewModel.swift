@@ -14,7 +14,13 @@ public final class ScheduleViewModel {
     private static let storageKey = "productivity-os:schedule-layout"
 
     public private(set) var loadState: LoadState = .idle
-    public private(set) var graph: ScheduleGraph?
+    public private(set) var graph: ScheduleGraph? {
+        didSet {
+            if let graph {
+                FocusWidgetPublisher.publish(graph)
+            }
+        }
+    }
     public private(set) var activeLayout: ScheduleLayoutMode = .journey
     public var selectedNodeId: String?
     public private(set) var activeTaskId: String?
