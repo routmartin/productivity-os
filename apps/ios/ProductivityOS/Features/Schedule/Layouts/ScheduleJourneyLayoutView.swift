@@ -24,6 +24,7 @@ public struct ScheduleJourneyLayoutView: View {
         VStack(spacing: 0) {
             ForEach(Array(displayedPhases.enumerated()), id: \.element.id) { phaseIndex, phase in
                 journeyPhaseCard(phase: phase, phaseNumber: phaseIndex + 1)
+                    .id(phase.id)
 
                 if phaseIndex < displayedPhases.count - 1 {
                     serpentinePhaseConnector(isReversed: phaseIndex % 2 == 1)
@@ -37,8 +38,9 @@ public struct ScheduleJourneyLayoutView: View {
         let phaseNodes = viewModel.nodes.filter { $0.phase == phase.id }
         let completedCount = phaseNodes.filter { $0.completed ?? false }.count
         let totalCount = phaseNodes.count
+        let theme = phase.id.shiftTheme
 
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 10) {
             ScheduleShiftHeaderView(
                 phase: phase,
                 shiftNumber: phaseNumber,
@@ -47,41 +49,75 @@ public struct ScheduleJourneyLayoutView: View {
                 onAddStep: { onAddStepInPhase(phase.id) }
             )
 
-            // Nodes inside this Phase
+            // Child nodes indented with vertical guide rail and circular connector dots (AC-003)
             if !phaseNodes.isEmpty {
                 VStack(spacing: 8) {
                     ForEach(phaseNodes) { node in
-                        renderNode(node: node)
+                        HStack(alignment: .center, spacing: 6) {
+                            ZStack {
+                                Circle()
+                                    .fill(theme.accent)
+                                    .frame(width: 5, height: 5)
+                            }
+                            .frame(width: 8)
+
+                            renderNode(node: node)
+                        }
                     }
+                }
+                .padding(.leading, 6)
+                .background(alignment: .leading) {
+                    Rectangle()
+                        .fill(theme.accent.opacity(0.35))
+                        .frame(width: 2)
+                        .padding(.leading, 6 + 3)
+                        .padding(.top, -10)
                 }
             } else {
-                Button {
-                    onAddStepInPhase(phase.id)
-                } label: {
-                    HStack(spacing: 8) {
-                        Image(systemName: "plus.circle")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(phase.id.shiftTheme.accent)
-
-                        Text("No steps scheduled · Tap to add your first step")
-                            .font(AppTypography.captionSmall)
-                            .foregroundStyle(AppColors.textSecondary)
-
-                        Spacer()
+                HStack(alignment: .center, spacing: 6) {
+                    ZStack {
+                        Circle()
+                            .fill(theme.accent.opacity(0.5))
+                            .frame(width: 5, height: 5)
                     }
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 12)
-                    .background(
-                        RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                            .fill(AppColors.surface)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                                    .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                                    .foregroundStyle(phase.id.shiftTheme.border.opacity(0.8))
-                            )
-                    )
+                    .frame(width: 8)
+
+                    Button {
+                        onAddStepInPhase(phase.id)
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "plus.circle")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(theme.accent)
+
+                            Text("No steps scheduled · Tap to add first step")
+                                .font(AppTypography.captionSmall)
+                                .foregroundStyle(AppColors.textSecondary)
+
+                            Spacer()
+                        }
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 12)
+                        .background(
+                            RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
+                                .fill(AppColors.surface)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
+                                        .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                                        .foregroundStyle(theme.border.opacity(0.8))
+                                )
+                        )
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                .padding(.leading, 6)
+                .background(alignment: .leading) {
+                    Rectangle()
+                        .fill(theme.accent.opacity(0.35))
+                        .frame(width: 2)
+                        .padding(.leading, 6 + 3)
+                        .padding(.top, -10)
+                }
             }
         }
     }
@@ -100,7 +136,7 @@ public struct ScheduleJourneyLayoutView: View {
                 Rectangle()
                     .fill(
                         LinearGradient(
-                            colors: [AppColors.primary, Color(hex: "C4B5FD")],
+                            colors: [AppColors.primary, Color.dynamic(light: Color(hex: "C4B5FD"), dark: AppColors.nightAccentDark)],
                             startPoint: .top,
                             endPoint: .bottom
                         )
@@ -108,10 +144,10 @@ public struct ScheduleJourneyLayoutView: View {
                     .frame(width: 3, height: 16)
 
                 Circle()
-                    .fill(Color(hex: "C4B5FD"))
+                    .fill(Color.dynamic(light: Color(hex: "C4B5FD"), dark: AppColors.nightAccentDark))
                     .frame(width: 4, height: 4)
             }
-            .padding(.horizontal, 36)
+            .padding(.horizontal, 20)
 
             if !isReversed {
                 Spacer()

@@ -6,16 +6,37 @@ public struct ScheduleShiftTheme: Sendable, Equatable {
     public let accentHex: String
     public let backgroundHex: String
     public let borderHex: String
+    public let darkBackgroundHex: String?
+    public let darkBorderHex: String?
 
     public var accent: Color { Color(hex: accentHex) }
-    public var background: Color { Color(hex: backgroundHex) }
-    public var border: Color { Color(hex: borderHex) }
+    public var background: Color {
+        if let darkBackgroundHex {
+            return Color.dynamic(light: Color(hex: backgroundHex), dark: Color(hex: darkBackgroundHex))
+        }
+        return Color.dynamic(light: Color(hex: backgroundHex), dark: AppColors.nightSurface)
+    }
+    public var border: Color {
+        if let darkBorderHex {
+            return Color.dynamic(light: Color(hex: borderHex), dark: Color(hex: darkBorderHex))
+        }
+        return Color.dynamic(light: Color(hex: borderHex), dark: AppColors.nightBorder)
+    }
 
-    public init(icon: String, accentHex: String, backgroundHex: String, borderHex: String) {
+    public init(
+        icon: String,
+        accentHex: String,
+        backgroundHex: String,
+        borderHex: String,
+        darkBackgroundHex: String? = nil,
+        darkBorderHex: String? = nil
+    ) {
         self.icon = icon
         self.accentHex = accentHex
         self.backgroundHex = backgroundHex
         self.borderHex = borderHex
+        self.darkBackgroundHex = darkBackgroundHex
+        self.darkBorderHex = darkBorderHex
     }
 
     public static func theme(for phaseId: SchedulePhaseId) -> ScheduleShiftTheme {
@@ -25,28 +46,36 @@ public struct ScheduleShiftTheme: Sendable, Equatable {
                 icon: "sun.max.fill",
                 accentHex: "EA580C",
                 backgroundHex: "FFF7ED",
-                borderHex: "FDBA74"
+                borderHex: "FDBA74",
+                darkBackgroundHex: "2D221C",
+                darkBorderHex: "5A331E"
             )
         case .afternoon:
             return ScheduleShiftTheme(
                 icon: "bolt.fill",
-                accentHex: "2563EB",
-                backgroundHex: "EFF6FF",
-                borderHex: "93C5FD"
+                accentHex: "0284C7",
+                backgroundHex: "F0F9FF",
+                borderHex: "7DD3FC",
+                darkBackgroundHex: "1A2733",
+                darkBorderHex: "204E6E"
             )
         case .bedtime:
             return ScheduleShiftTheme(
                 icon: "moon.stars.fill",
-                accentHex: "6366F1",
+                accentHex: "4338CA",
                 backgroundHex: "EEF2FF",
-                borderHex: "C7D2FE"
+                borderHex: "A5B4FC",
+                darkBackgroundHex: "222138",
+                darkBorderHex: "3C3B6B"
             )
         case .deepFocus:
             return ScheduleShiftTheme(
                 icon: "brain.head.profile",
-                accentHex: "7C3AED",
-                backgroundHex: "F5F3FF",
-                borderHex: "DDD6FE"
+                accentHex: "9333EA",
+                backgroundHex: "FAF5FF",
+                borderHex: "E9D5FF",
+                darkBackgroundHex: "2B1F38",
+                darkBorderHex: "542E75"
             )
         }
     }
@@ -113,21 +142,22 @@ public struct ScheduleShiftHeaderView: View {
     }
 
     public var kickerText: String {
+        let formattedRange = ScheduleTimeFormatter.formatTimeRangeTo12Hour(timeRange)
         if let shiftNumber {
-            if timeRange.isEmpty {
+            if formattedRange.isEmpty {
                 return String(format: "SHIFT %02d", shiftNumber)
             }
-            return String(format: "SHIFT %02d · %@", shiftNumber, timeRange)
+            return String(format: "SHIFT %02d · %@", shiftNumber, formattedRange)
         } else {
-            if timeRange.isEmpty {
+            if formattedRange.isEmpty {
                 return "DEEP FOCUS"
             }
-            return "DEEP FOCUS · \(timeRange)"
+            return "DEEP FOCUS · \(formattedRange)"
         }
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 8) {
             // Row 1: Prominent Eyebrow Pill + Add Step Action
             HStack(alignment: .center) {
                 // Eyebrow Pill
@@ -146,7 +176,7 @@ public struct ScheduleShiftHeaderView: View {
                 .padding(.vertical, 4)
                 .background(
                     Capsule()
-                        .fill(theme.background)
+                        .fill(AppColors.surface)
                         .overlay(
                             Capsule().stroke(theme.border, lineWidth: 1)
                         )
@@ -174,7 +204,7 @@ public struct ScheduleShiftHeaderView: View {
                     .padding(.vertical, 5)
                     .background(
                         Capsule()
-                            .fill(theme.background)
+                            .fill(AppColors.surface)
                             .overlay(
                                 Capsule().stroke(theme.border.opacity(0.8), lineWidth: 1)
                             )
@@ -191,7 +221,7 @@ public struct ScheduleShiftHeaderView: View {
                     .frame(width: 3.5, height: 22)
 
                 Text(title)
-                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                    .font(.system(size: 21, weight: .bold, design: .rounded))
                     .foregroundStyle(AppColors.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
@@ -220,13 +250,13 @@ public struct ScheduleShiftHeaderView: View {
                                 Text("\(completedCount)/\(totalCount) completed")
                                     .font(.system(size: 11, weight: .bold, design: .rounded))
                             }
-                            .foregroundStyle(Color(hex: "059669"))
+                            .foregroundStyle(Color.dynamic(light: Color(hex: "059669"), dark: AppColors.nightSage))
                             .padding(.horizontal, 8)
                             .padding(.vertical, 3.5)
                             .background(
                                 Capsule()
-                                    .fill(Color(hex: "ECFDF5"))
-                                    .overlay(Capsule().stroke(Color(hex: "A7F3D0"), lineWidth: 0.8))
+                                    .fill(Color.dynamic(light: Color(hex: "ECFDF5"), dark: AppColors.nightPriorityLowBg))
+                                    .overlay(Capsule().stroke(Color.dynamic(light: Color(hex: "A7F3D0"), dark: AppColors.nightBorder), lineWidth: 0.8))
                             )
                         } else {
                             HStack(spacing: 4) {
@@ -239,7 +269,7 @@ public struct ScheduleShiftHeaderView: View {
                             .padding(.vertical, 3.5)
                             .background(
                                 Capsule()
-                                    .fill(theme.background)
+                                    .fill(AppColors.surface)
                                     .overlay(Capsule().stroke(theme.border.opacity(0.8), lineWidth: 0.8))
                             )
                         }
@@ -247,8 +277,14 @@ public struct ScheduleShiftHeaderView: View {
                 }
             }
         }
-        .padding(.horizontal, 4)
-        .padding(.top, 10)
-        .padding(.bottom, 2)
+        .padding(AppSpacing.md)
+        .background(
+            RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
+                .fill(theme.background.opacity(0.85))
+                .overlay(
+                    RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
+                        .stroke(theme.border.opacity(0.7), lineWidth: 1)
+                )
+        )
     }
 }

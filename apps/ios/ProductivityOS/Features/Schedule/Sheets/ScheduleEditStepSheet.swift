@@ -35,7 +35,7 @@ public struct ScheduleEditStepSheet: View {
         let initialDuration = node.durationMinutes ?? node.totalMinutes ?? 15
         self._selectedDuration = State(initialValue: initialDuration)
         self._notes = State(initialValue: node.notes ?? "")
-        self._selectedIcon = State(initialValue: node.icon ?? "drop.fill")
+        self._selectedIcon = State(initialValue: ScheduleHabitIcon.resolve(node.icon))
     }
 
     private var isValid: Bool {
@@ -89,7 +89,7 @@ public struct ScheduleEditStepSheet: View {
                                 } label: {
                                     ZStack {
                                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .fill(selectedIcon == icon ? AppColors.primary : Color(hex: "F1F5F9"))
+                                            .fill(selectedIcon == icon ? AppColors.primary : Color.dynamic(light: Color(hex: "F1F5F9"), dark: AppColors.nightSurfaceElevated))
                                             .frame(height: 44)
 
                                         Image(systemName: icon)

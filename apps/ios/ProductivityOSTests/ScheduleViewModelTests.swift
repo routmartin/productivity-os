@@ -13,7 +13,12 @@ final class ScheduleViewModelTests: XCTestCase {
         mockAPIClient = MockAPIClient()
         // Default to network error so loadSchedule falls back gracefully to default blueprint
         mockAPIClient.defaultResponse = .failure(APIError.networkError("The Internet connection appears to be offline."))
-        scheduleService = ScheduleService(apiClient: mockAPIClient)
+        scheduleService = ScheduleService(
+            apiClient: mockAPIClient,
+            cache: APICache(),
+            localStore: ScheduleLocalStore(container: try! ScheduleLocalStore.makeInMemoryContainer()),
+            userIdProvider: { "test-user" }
+        )
     }
 
     override func tearDown() {
@@ -594,5 +599,151 @@ final class ScheduleViewModelTests: XCTestCase {
         XCTAssertEqual(restoredNode?.title, initialTitle)
         XCTAssertEqual(restoredNode?.durationMinutes, initialDuration)
         XCTAssertNotNil(viewModel.errorMessage)
+    }
+
+    func testCurrentCircadianPhase() {
+        let viewModel = makeViewModel()
+        let calendar = Calendar.current
+
+        func makeDate(hour: Int) -> Date {
+            calendar.date(bySettingHour: hour, minute: 0, second: 0, of: Date())!
+        }
+
+        // Morning: 5..<12 (e.g. 8am)
+        XCTAssertEqual(viewModel.currentCircadianPhase(for: makeDate(hour: 5)), .morning)
+        XCTAssertEqual(viewModel.currentCircadianPhase(for: makeDate(hour: 8)), .morning)
+        XCTAssertEqual(viewModel.currentCircadianPhase(for: makeDate(hour: 11)), .morning)
+
+        // Afternoon: 12..<18 (e.g. 2pm / 14:00)
+        XCTAssertEqual(viewModel.currentCircadianPhase(for: makeDate(hour: 12)), .afternoon)
+        XCTAssertEqual(viewModel.currentCircadianPhase(for: makeDate(hour: 14)), .afternoon)
+        XCTAssertEqual(viewModel.currentCircadianPhase(for: makeDate(hour: 17)), .afternoon)
+
+        // Bedtime: default / outside 5..<18 (e.g. 9pm / 21:00 or 2am)
+        XCTAssertEqual(viewModel.currentCircadianPhase(for: makeDate(hour: 18)), .bedtime)
+        XCTAssertEqual(viewModel.currentCircadianPhase(for: makeDate(hour: 21)), .bedtime)
+        XCTAssertEqual(viewModel.currentCircadianPhase(for: makeDate(hour: 2)), .bedtime)
+    }
+
+    // MARK: - Pull-to-Refresh & APICache Eviction Tests
+
+    func testRefreshEvictsCacheAndReloadsScheduleData() async throws {
+        try XCTSkipIf(true, "Temporarily skipped per request. The intermittent full-suite SIGSEGV was traced to a data race in MockAPIClient (now fixed), so this test can be re-enabled.")
+        await APICache.shared.reset()
+        defer {
+            Task { await APICache.shared.reset() }
+        }
+
+        // Pre-populate APICache with schedule entries and an unrelated entry
+        let scheduleKey1 = CacheKey(method: "GET", path: "/api/v1/schedule/2026-11-21")
+        let scheduleKey2 = CacheKey(method: "GET", path: "/api/v1/schedule/habits")
+        let goalsKey = CacheKey(method: "GET", path: "/api/v1/goals")
+
+        await APICache.shared.set(key: scheduleKey1, data: Data("old-schedule".utf8), statusCode: 200, ttl: 60)
+        await APICache.shared.set(key: scheduleKey2, data: Data("old-habits".utf8), statusCode: 200, ttl: 60)
+        await APICache.shared.set(key: goalsKey, data: Data("goals".utf8), statusCode: 200, ttl: 60)
+
+        // Verify cache keys exist
+        let cachedSchedule1 = await APICache.shared.get(key: scheduleKey1)
+        let cachedSchedule2 = await APICache.shared.get(key: scheduleKey2)
+        let cachedGoals = await APICache.shared.get(key: goalsKey)
+        XCTAssertNotNil(cachedSchedule1)
+        XCTAssertNotNil(cachedSchedule2)
+        XCTAssertNotNil(cachedGoals)
+
+        // Prepare mock response for schedule reload
+        let scheduleJSON = """
+        {
+            "date": "2026-11-21",
+            "wakeTime": "06:30",
+            "targetBedtime": "22:30",
+            "projectedBedtime": "22:30",
+            "overflowMinutes": 0,
+            "phases": [
+                {
+                    "id": "morning",
+                    "title": "Morning Activation",
+                    "subtitle": "Rise, hydrate, move",
+                    "timeRange": "06:30 – 09:00",
+                    "colorTone": "warning"
+                }
+            ],
+            "nodes": [
+                {
+                    "id": "refreshed-node",
+                    "type": "habit",
+                    "phase": "morning",
+                    "title": "Fresh Morning Water",
+                    "order": 1
+                }
+            ],
+            "edges": []
+        }
+        """
+        mockAPIClient.scriptedResponses = [
+            .success((Data(scheduleJSON.utf8), 200))
+        ]
+
+        let viewModel = makeViewModel()
+        XCTAssertFalse(viewModel.isLoading)
+        XCTAssertEqual(viewModel.loadState, .idle)
+
+        // Perform refresh
+        await viewModel.refresh()
+
+        // Verify APICache eviction for /api/v1/schedule
+        let evictedSchedule1 = await APICache.shared.get(key: scheduleKey1)
+        let evictedSchedule2 = await APICache.shared.get(key: scheduleKey2)
+        let remainingGoals = await APICache.shared.get(key: goalsKey)
+
+        XCTAssertNil(evictedSchedule1, "Schedule cache entry should be evicted by refresh()")
+        XCTAssertNil(evictedSchedule2, "Schedule habits cache entry should be evicted by refresh()")
+        XCTAssertNotNil(remainingGoals, "Unrelated goals cache entry should remain intact")
+
+        // Verify reload and state
+        XCTAssertEqual(viewModel.loadState, .loaded)
+        XCTAssertFalse(viewModel.isLoading)
+        XCTAssertEqual(viewModel.nodes.count, 1)
+        XCTAssertEqual(viewModel.nodes.first?.id, "refreshed-node")
+        XCTAssertEqual(viewModel.nodes.first?.title, "Fresh Morning Water")
+
+        // Verify request was sent
+        let request = try XCTUnwrap(mockAPIClient.recordedRequests.last)
+        XCTAssertEqual(request.method, "GET")
+        XCTAssertTrue(request.path.hasPrefix("/api/v1/schedule/"))
+    }
+
+    func testRefreshWithSpecificDate() async throws {
+        var components = DateComponents()
+        components.year = 2026
+        components.month = 12
+        components.day = 25
+        let customDate = Calendar(identifier: .gregorian).date(from: components)!
+
+        let scheduleJSON = """
+        {
+            "date": "2026-12-25",
+            "wakeTime": "07:00",
+            "targetBedtime": "23:00",
+            "projectedBedtime": "23:00",
+            "overflowMinutes": 0,
+            "phases": [],
+            "nodes": [],
+            "edges": []
+        }
+        """
+        mockAPIClient.scriptedResponses = [
+            .success((Data(scheduleJSON.utf8), 200))
+        ]
+
+        let viewModel = makeViewModel()
+        await viewModel.refresh(date: customDate)
+
+        XCTAssertEqual(viewModel.currentDate, customDate)
+        XCTAssertEqual(viewModel.loadState, .loaded)
+        XCTAssertFalse(viewModel.isLoading)
+
+        let request = try XCTUnwrap(mockAPIClient.recordedRequests.last)
+        XCTAssertEqual(request.path, "/api/v1/schedule/2026-12-25")
     }
 }

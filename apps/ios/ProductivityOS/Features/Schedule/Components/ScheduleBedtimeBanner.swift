@@ -44,12 +44,12 @@ public struct ScheduleBedtimeBanner: View {
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(isOverflowing ? "Bedtime Shifts: \(projectedBedtime)" : "Bedtime Target: \(targetBedtime)")
+                        Text(isOverflowing ? "Bedtime Shifts: \(ScheduleTimeFormatter.formatTo12Hour(projectedBedtime))" : "Bedtime Target: \(ScheduleTimeFormatter.formatTo12Hour(targetBedtime))")
                             .font(AppTypography.headline)
                             .monospacedDigit()
                             .foregroundStyle(AppColors.textPrimary)
 
-                        Text(isOverflowing ? "+\(overflowMinutes)m past target (\(targetBedtime))" : "On track for optimal 8h recovery sleep")
+                        Text(isOverflowing ? "+\(overflowMinutes)m past target (\(ScheduleTimeFormatter.formatTo12Hour(targetBedtime)))" : "On track for optimal 8h recovery sleep")
                             .font(AppTypography.captionSmall)
                             .monospacedDigit()
                             .foregroundStyle(isOverflowing ? AppColors.warning : AppColors.textSecondary)
@@ -107,13 +107,13 @@ public struct ScheduleBedtimeBanner: View {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         Capsule()
-                            .fill(Color(hex: "E8E2F2"))
+                            .fill(Color.dynamic(light: Color(hex: "E8E2F2"), dark: AppColors.nightSurfaceElevated))
                             .frame(height: 6)
 
                         Capsule()
                             .fill(
                                 LinearGradient(
-                                    colors: [AppColors.primary, Color(hex: "9F7AEA")],
+                                    colors: [AppColors.primary, Color.dynamic(light: Color(hex: "9F7AEA"), dark: AppColors.nightAccentDark)],
                                     startPoint: .leading,
                                     endPoint: .trailing
                                 )

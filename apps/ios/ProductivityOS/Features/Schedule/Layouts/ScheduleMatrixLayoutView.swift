@@ -36,7 +36,7 @@ public struct ScheduleMatrixLayoutView: View {
                                     .font(AppTypography.caption)
                                     .fontWeight(isSelected ? .bold : .medium)
 
-                                Text(phase.timeRange)
+                                Text(ScheduleTimeFormatter.formatTimeRangeTo12Hour(phase.timeRange))
                                     .font(AppTypography.captionSmall)
                                     .opacity(isSelected ? 0.9 : 0.6)
                             }

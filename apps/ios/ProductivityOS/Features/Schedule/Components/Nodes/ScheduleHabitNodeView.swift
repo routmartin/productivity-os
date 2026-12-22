@@ -29,39 +29,13 @@ public struct ScheduleHabitNodeView: View {
             onTap?()
         } label: {
             HStack(spacing: 12) {
-                // Interactive Checkbox Button
-                Button {
-                    #if os(iOS)
-                    let feedback = UINotificationFeedbackGenerator()
-                    feedback.notificationOccurred(isCompleted ? .warning : .success)
-                    #endif
-                    onToggleCompletion?()
-                } label: {
-                    ZStack {
-                        Circle()
-                            .stroke(isCompleted ? AppColors.success : Color(hex: "CBD5E1"), lineWidth: 2)
-                            .frame(width: 28, height: 28)
-
-                        if isCompleted {
-                            Circle()
-                                .fill(AppColors.success)
-                                .frame(width: 28, height: 28)
-
-                            Image(systemName: "checkmark")
-                                .font(.system(size: 13, weight: .bold))
-                                .foregroundStyle(.white)
-                        }
-                    }
-                }
-                .buttonStyle(.plain)
-
                 // Icon / Avatar
                 ZStack {
                     RoundedRectangle(cornerRadius: AppRadius.sm, style: .continuous)
                         .fill(isCompleted ? AppColors.success.opacity(0.12) : AppColors.primaryTint)
                         .frame(width: 36, height: 36)
 
-                    Image(systemName: node.icon ?? "drop.fill")
+                    Image(systemName: ScheduleHabitIcon.resolve(node.icon))
                         .font(.system(size: 16))
                         .foregroundStyle(isCompleted ? AppColors.success : AppColors.primary)
                 }
@@ -83,12 +57,12 @@ public struct ScheduleHabitNodeView: View {
                                     .font(AppTypography.captionSmall)
                                     .fontWeight(.bold)
                             }
-                            .foregroundStyle(Color(hex: "EA580C"))
+                            .foregroundStyle(Color.dynamic(light: Color(hex: "EA580C"), dark: AppColors.nightAccent))
                             .padding(.horizontal, 7)
                             .padding(.vertical, 3)
                             .background(
                                 Capsule()
-                                    .fill(Color(hex: "FFEDD5"))
+                                    .fill(Color.dynamic(light: Color(hex: "FFEDD5"), dark: Color(hex: "2D221C")))
                             )
                         }
 
@@ -109,7 +83,7 @@ public struct ScheduleHabitNodeView: View {
                                 HStack(spacing: 4) {
                                     Image(systemName: "clock.fill")
                                         .font(.system(size: 11, weight: .bold))
-                                    Text(time)
+                                    Text(ScheduleTimeFormatter.formatTo12Hour(time))
                                         .font(.system(size: 12, weight: .bold, design: .rounded))
                                         .monospacedDigit()
                                 }
@@ -136,15 +110,15 @@ public struct ScheduleHabitNodeView: View {
                                         .font(.system(size: 12, weight: .bold, design: .rounded))
                                         .monospacedDigit()
                                 }
-                                .foregroundStyle(Color(hex: "334155"))
+                                .foregroundStyle(Color.dynamic(light: Color(hex: "334155"), dark: AppColors.nightTextSecondary))
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 4)
                                 .background(
                                     Capsule()
-                                        .fill(Color(hex: "F1F5F9"))
+                                        .fill(Color.dynamic(light: Color(hex: "F1F5F9"), dark: AppColors.nightSurfaceElevated))
                                         .overlay(
                                             Capsule()
-                                                .stroke(Color(hex: "CBD5E1"), lineWidth: 0.8)
+                                                .stroke(Color.dynamic(light: Color(hex: "CBD5E1"), dark: AppColors.nightBorder), lineWidth: 0.8)
                                         )
                                 )
                                 .lineLimit(1)
@@ -156,11 +130,39 @@ public struct ScheduleHabitNodeView: View {
                         .padding(.top, 2)
                     }
                 }
+
+                // Interactive Checkbox Button (trailing for easier reach)
+                Button {
+                    #if os(iOS)
+                    let feedback = UINotificationFeedbackGenerator()
+                    feedback.notificationOccurred(isCompleted ? .warning : .success)
+                    #endif
+                    onToggleCompletion?()
+                } label: {
+                    ZStack {
+                        Circle()
+                            .stroke(isCompleted ? AppColors.success : Color.dynamic(light: Color(hex: "CBD5E1"), dark: AppColors.nightBorder), lineWidth: 2)
+                            .frame(width: 28, height: 28)
+
+                        if isCompleted {
+                            Circle()
+                                .fill(AppColors.success)
+                                .frame(width: 28, height: 28)
+
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 13, weight: .bold))
+                                .foregroundStyle(.white)
+                        }
+                    }
+                    .frame(width: 44, height: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             }
             .padding(AppSpacing.md)
             .background(
                 RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                    .fill(isCompleted ? Color(hex: "F7FBF8") : AppColors.surface)
+                    .fill(isCompleted ? Color.dynamic(light: Color(hex: "F7FBF8"), dark: Color(hex: "1F2E23")) : AppColors.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
                             .stroke(isCompleted ? AppColors.success.opacity(0.3) : AppColors.surfaceBorder, lineWidth: 1)

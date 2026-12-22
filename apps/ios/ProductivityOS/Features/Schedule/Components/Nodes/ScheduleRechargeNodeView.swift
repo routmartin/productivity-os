@@ -26,16 +26,16 @@ public struct ScheduleRechargeNodeView: View {
             HStack(spacing: 12) {
                 ZStack {
                     Circle()
-                        .fill(Color(hex: "F0FDF4"))
+                        .fill(Color.dynamic(light: Color(hex: "F0FDF4"), dark: AppColors.nightPriorityLowBg))
                         .frame(width: 38, height: 38)
                         .overlay(
                             Circle()
-                                .stroke(Color(hex: "86EFAC").opacity(0.5), lineWidth: 1)
+                                .stroke(Color.dynamic(light: Color(hex: "86EFAC").opacity(0.5), dark: AppColors.nightSage.opacity(0.4)), lineWidth: 1)
                         )
 
                     Image(systemName: iconName)
                         .font(.system(size: 15, weight: .bold))
-                        .foregroundStyle(Color(hex: "16A34A"))
+                        .foregroundStyle(Color.dynamic(light: Color(hex: "16A34A"), dark: AppColors.nightSage))
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -59,19 +59,19 @@ public struct ScheduleRechargeNodeView: View {
                                 HStack(spacing: 4) {
                                     Image(systemName: "clock.fill")
                                         .font(.system(size: 10, weight: .bold))
-                                    Text(time)
+                                    Text(ScheduleTimeFormatter.formatTo12Hour(time))
                                         .font(.system(size: 12, weight: .bold, design: .rounded))
                                         .monospacedDigit()
                                 }
-                                .foregroundStyle(Color(hex: "15803D"))
+                                .foregroundStyle(Color.dynamic(light: Color(hex: "15803D"), dark: AppColors.nightSage))
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 4)
                                 .background(
                                     Capsule()
-                                        .fill(Color(hex: "F0FDF4"))
+                                        .fill(Color.dynamic(light: Color(hex: "F0FDF4"), dark: AppColors.nightSurfaceElevated))
                                         .overlay(
                                             Capsule()
-                                                .stroke(Color(hex: "BBF7D0"), lineWidth: 0.8)
+                                                .stroke(Color.dynamic(light: Color(hex: "BBF7D0"), dark: AppColors.nightBorder), lineWidth: 0.8)
                                         )
                                 )
                                 .lineLimit(1)
@@ -86,15 +86,15 @@ public struct ScheduleRechargeNodeView: View {
                                         .font(.system(size: 12, weight: .bold, design: .rounded))
                                         .monospacedDigit()
                                 }
-                                .foregroundStyle(Color(hex: "14532D"))
+                                .foregroundStyle(Color.dynamic(light: Color(hex: "14532D"), dark: AppColors.nightSage))
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 4)
                                 .background(
                                     Capsule()
-                                        .fill(Color(hex: "DCFCE7"))
+                                        .fill(Color.dynamic(light: Color(hex: "DCFCE7"), dark: AppColors.nightPriorityLowBg))
                                         .overlay(
                                             Capsule()
-                                                .stroke(Color(hex: "86EFAC"), lineWidth: 0.8)
+                                                .stroke(Color.dynamic(light: Color(hex: "86EFAC"), dark: AppColors.nightBorder), lineWidth: 0.8)
                                         )
                                 )
                                 .lineLimit(1)
@@ -110,10 +110,10 @@ public struct ScheduleRechargeNodeView: View {
             .padding(AppSpacing.md)
             .background(
                 RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                    .fill(Color(hex: "FAFCFA"))
+                    .fill(Color.dynamic(light: Color(hex: "FAFCFA"), dark: AppColors.nightSurface))
                     .overlay(
                         RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                            .stroke(Color(hex: "86EFAC").opacity(0.4), lineWidth: 1)
+                            .stroke(Color.dynamic(light: Color(hex: "86EFAC").opacity(0.4), dark: AppColors.nightBorder), lineWidth: 1)
                     )
                     .shadow(color: Color.black.opacity(0.02), radius: 4, x: 0, y: 1)
             )

@@ -346,4 +346,38 @@ final class AppThemeTests: XCTestCase {
         }
         #endif
     }
+
+    func testScheduleShiftThemeDynamicResolution() {
+        for phaseId in SchedulePhaseId.allCases {
+            let theme = ScheduleShiftTheme.theme(for: phaseId)
+            #if canImport(UIKit)
+            let lightTraits = UITraitCollection(userInterfaceStyle: .light)
+            let darkTraits = UITraitCollection(userInterfaceStyle: .dark)
+            let bgUI = UIColor(theme.background)
+            let borderUI = UIColor(theme.border)
+            XCTAssertNotEqual(bgUI.resolvedColor(with: lightTraits), bgUI.resolvedColor(with: darkTraits))
+            XCTAssertNotEqual(borderUI.resolvedColor(with: lightTraits), borderUI.resolvedColor(with: darkTraits))
+            #elseif canImport(AppKit)
+            if let lightAppearance = NSAppearance(named: .aqua),
+               let darkAppearance = NSAppearance(named: .darkAqua) {
+                let bgNS = NSColor(theme.background)
+                let borderNS = NSColor(theme.border)
+                var lightBg: NSColor?
+                var darkBg: NSColor?
+                var lightBorder: NSColor?
+                var darkBorder: NSColor?
+                lightAppearance.performAsCurrentDrawingAppearance {
+                    lightBg = bgNS.usingColorSpace(.sRGB)
+                    lightBorder = borderNS.usingColorSpace(.sRGB)
+                }
+                darkAppearance.performAsCurrentDrawingAppearance {
+                    darkBg = bgNS.usingColorSpace(.sRGB)
+                    darkBorder = borderNS.usingColorSpace(.sRGB)
+                }
+                XCTAssertNotEqual(lightBg, darkBg, "Expected \(phaseId) background to adapt dynamically")
+                XCTAssertNotEqual(lightBorder, darkBorder, "Expected \(phaseId) border to adapt dynamically")
+            }
+            #endif
+        }
+    }
 }

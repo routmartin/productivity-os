@@ -1,4 +1,98 @@
 import Foundation
+#if canImport(UIKit)
+import UIKit
+#elseif canImport(AppKit)
+import AppKit
+#endif
+
+/// Resolves schedule habit icon names to valid SF Symbols.
+///
+/// The schedule API is shared with the web client, which stores Lucide-style
+/// names (`Target`, `Droplets`, `BookOpen`, ...) in the same `icon` field that
+/// iOS seeds with SF Symbols (`target`, `drop.fill`, `book.fill`, ...).
+/// Resolving to a verified SF Symbol before rendering prevents SwiftUI from
+/// logging `No symbol named '…' found in system symbol set` and keeps a
+/// sensible fallback for unknown values.
+public enum ScheduleHabitIcon {
+    public static let fallbackSymbol = "drop.fill"
+
+    /// Resolves a raw icon name to an SF Symbol available on this OS.
+    ///
+    /// - Parameters:
+    ///   - raw: Icon name from the API, local state, or user selection.
+    ///   - available: Override used in tests to simulate symbol availability.
+    public static func resolve(
+        _ raw: String?,
+        available: (String) -> Bool = systemSymbolExists
+    ) -> String {
+        guard let trimmed = raw?.trimmingCharacters(in: .whitespacesAndNewlines),
+              !trimmed.isEmpty else {
+            return fallbackSymbol
+        }
+        for candidate in candidateSymbols(for: trimmed) where available(candidate) {
+            return candidate
+        }
+        return fallbackSymbol
+    }
+
+    /// Ordered SF Symbol candidates for a raw icon value. Exposed for tests.
+    public static func candidateSymbols(for raw: String) -> [String] {
+        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return [fallbackSymbol] }
+        var candidates: [String] = []
+        if let mapped = aliases[trimmed.lowercased()] {
+            candidates.append(contentsOf: mapped)
+        }
+        candidates.append(trimmed)
+        var seen = Set<String>()
+        return candidates.filter { seen.insert($0).inserted }
+    }
+
+    private static let aliases: [String: [String]] = [
+        // Web / Lucide names and legacy aliases → SF Symbols
+        "droplets": ["drop.fill"],
+        "water": ["drop.fill"],
+        "dumbbell": ["dumbbell.fill", "figure.run"],
+        "workout": ["dumbbell.fill", "figure.run"],
+        "target": ["target"],
+        "brain": ["brain.head.profile"],
+        "gamepad2": ["gamecontroller.fill"],
+        "gamepad": ["gamecontroller.fill"],
+        "users": ["person.2.fill"],
+        "flame": ["flame.fill"],
+        "heartpulse": ["heart.fill", "figure.cooldown"],
+        "briefcase": ["briefcase.fill"],
+        "utensils": ["fork.knife"],
+        "dinner": ["fork.knife"],
+        "bookopen": ["book.fill"],
+        "book": ["book.fill"],
+        "graduationcap": ["graduationcap.fill"],
+        "learn": ["graduationcap.fill"],
+        "shirt": ["tshirt.fill"],
+        "footprints": ["figure.walk"],
+        "moon": ["moon.fill"],
+        "coffee": ["cup.and.saucer.fill"],
+        "zap": ["bolt.fill"],
+        "smile": ["face.smiling"],
+        "sparkles": ["sparkles"],
+        "sun": ["sun.max.fill"],
+        "beddouble": ["bed.double.fill"],
+        "heart": ["heart.fill"],
+        "shower": ["shower.fill"],
+        "leaf": ["leaf.fill"],
+    ]
+
+    /// Whether `name` is a valid SF Symbol on the current platform.
+    public static func systemSymbolExists(_ name: String) -> Bool {
+        #if canImport(UIKit)
+        return UIImage(systemName: name) != nil
+        #elseif canImport(AppKit)
+        return NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil
+        #else
+        return false
+        #endif
+    }
+}
 
 /// Layout projections for the Daily Schedule Link-Map (Spec AC-001).
 public enum ScheduleLayoutMode: String, CaseIterable, Identifiable, Codable, Sendable {

@@ -24,9 +24,9 @@ public struct ScheduleActivityNodeView: View {
 
     private var priorityColor: Color {
         switch node.priority {
-        case "HIGH": return Color(hex: "EF4444")
-        case "MEDIUM": return Color(hex: "F59E0B")
-        default: return Color(hex: "3B82F6")
+        case "HIGH": return Color.dynamic(light: Color(hex: "EF4444"), dark: AppColors.nightPriorityHighText)
+        case "MEDIUM": return Color.dynamic(light: Color(hex: "F59E0B"), dark: AppColors.nightPriorityMediumText)
+        default: return Color.dynamic(light: Color(hex: "3B82F6"), dark: AppColors.nightPriorityLowText)
         }
     }
 
@@ -67,15 +67,15 @@ public struct ScheduleActivityNodeView: View {
                                 .font(.system(size: 11, weight: .bold, design: .rounded))
                                 .monospacedDigit()
                         }
-                        .foregroundStyle(inFocus ? AppColors.primary : Color(hex: "4338CA"))
+                        .foregroundStyle(inFocus ? AppColors.primary : Color.dynamic(light: Color(hex: "4338CA"), dark: AppColors.nightAccent))
                         .padding(.horizontal, 8)
                         .padding(.vertical, 3.5)
                         .background(
                             Capsule()
-                                .fill(inFocus ? AppColors.primaryTint : Color(hex: "EEF2FF"))
+                                .fill(inFocus ? AppColors.primaryTint : Color.dynamic(light: Color(hex: "EEF2FF"), dark: AppColors.nightSurfaceElevated))
                                 .overlay(
                                     Capsule()
-                                        .stroke(inFocus ? AppColors.primary.opacity(0.3) : Color(hex: "C7D2FE").opacity(0.6), lineWidth: 0.8)
+                                        .stroke(inFocus ? AppColors.primary.opacity(0.3) : Color.dynamic(light: Color(hex: "C7D2FE").opacity(0.6), dark: AppColors.nightBorder), lineWidth: 0.8)
                                 )
                         )
                         .lineLimit(1)
@@ -117,7 +117,7 @@ public struct ScheduleActivityNodeView: View {
                                 .foregroundStyle(AppColors.primary)
 
                             if let time = node.time {
-                                Text("• \(time)")
+                                Text("• \(ScheduleTimeFormatter.formatTo12Hour(time))")
                                     .font(.system(size: 11, weight: .semibold, design: .rounded))
                                     .monospacedDigit()
                                     .foregroundStyle(AppColors.primary.opacity(0.8))
@@ -137,7 +137,7 @@ public struct ScheduleActivityNodeView: View {
                                 .font(.system(size: 11, weight: .bold))
                                 .foregroundStyle(AppColors.primary)
 
-                            Text(node.time ?? "09:00")
+                            Text(ScheduleTimeFormatter.formatTo12Hour(node.time ?? "09:00"))
                                 .font(.system(size: 12, weight: .bold, design: .rounded))
                                 .monospacedDigit()
                                 .foregroundStyle(AppColors.textPrimary)
@@ -153,10 +153,10 @@ public struct ScheduleActivityNodeView: View {
                         .padding(.vertical, 4.5)
                         .background(
                             Capsule()
-                                .fill(Color(hex: "F3EFFF"))
+                                .fill(Color.dynamic(light: Color(hex: "F3EFFF"), dark: AppColors.nightSurfaceElevated))
                                 .overlay(
                                     Capsule()
-                                        .stroke(Color(hex: "DDD6FE"), lineWidth: 0.8)
+                                        .stroke(Color.dynamic(light: Color(hex: "DDD6FE"), dark: AppColors.nightBorder), lineWidth: 0.8)
                                 )
                         )
                         .lineLimit(1)

@@ -94,6 +94,7 @@
 		AA0000542C7F000100000001 /* ScheduleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000542C7F000100000001 /* ScheduleView.swift */; };
 		AA0000552C7F000100000001 /* ScheduleViewSwitcher.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000552C7F000100000001 /* ScheduleViewSwitcher.swift */; };
 		AA0000562C7F000100000001 /* ScheduleBedtimeBanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000562C7F000100000001 /* ScheduleBedtimeBanner.swift */; };
+		AA0000F12C7F000100000001 /* SchedulePlannerBuddyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000F12C7F000100000001 /* SchedulePlannerBuddyView.swift */; };
 		AA0000572C7F000100000001 /* ScheduleAnchorNodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000572C7F000100000001 /* ScheduleAnchorNodeView.swift */; };
 		AA0000582C7F000100000001 /* ScheduleHabitNodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000582C7F000100000001 /* ScheduleHabitNodeView.swift */; };
 		AA0000592C7F000100000001 /* ScheduleActivityNodeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000592C7F000100000001 /* ScheduleActivityNodeView.swift */; };
@@ -106,6 +107,7 @@
 		AA0000602C7F000100000001 /* ScheduleAddStepSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000602C7F000100000001 /* ScheduleAddStepSheet.swift */; };
 		AA0000612C7F000100000001 /* ScheduleEditStepSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000612C7F000100000001 /* ScheduleEditStepSheet.swift */; };
 		AA0000652C7F000100000001 /* ScheduleShiftHeaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000652C7F000100000001 /* ScheduleShiftHeaderView.swift */; };
+		AA0000662C7F000100000001 /* ScheduleTimeFormatter.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB0000662C7F000100000001 /* ScheduleTimeFormatter.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -226,6 +228,7 @@
 		BB0000542C7F000100000001 /* ScheduleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleView.swift; sourceTree = "<group>"; };
 		BB0000552C7F000100000001 /* ScheduleViewSwitcher.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleViewSwitcher.swift; sourceTree = "<group>"; };
 		BB0000562C7F000100000001 /* ScheduleBedtimeBanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleBedtimeBanner.swift; sourceTree = "<group>"; };
+		BB0000F12C7F000100000001 /* SchedulePlannerBuddyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SchedulePlannerBuddyView.swift; sourceTree = "<group>"; };
 		BB0000572C7F000100000001 /* ScheduleAnchorNodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleAnchorNodeView.swift; sourceTree = "<group>"; };
 		BB0000582C7F000100000001 /* ScheduleHabitNodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleHabitNodeView.swift; sourceTree = "<group>"; };
 		BB0000592C7F000100000001 /* ScheduleActivityNodeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleActivityNodeView.swift; sourceTree = "<group>"; };
@@ -238,6 +241,7 @@
 		BB0000602C7F000100000001 /* ScheduleAddStepSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleAddStepSheet.swift; sourceTree = "<group>"; };
 		BB0000612C7F000100000001 /* ScheduleEditStepSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleEditStepSheet.swift; sourceTree = "<group>"; };
 		BB0000652C7F000100000001 /* ScheduleShiftHeaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleShiftHeaderView.swift; sourceTree = "<group>"; };
+		BB0000662C7F000100000001 /* ScheduleTimeFormatter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScheduleTimeFormatter.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -453,6 +457,7 @@
 				BB00002D2C7F000100000001 /* Haptics.swift */,
 				BB0000412C7F000100000001 /* FocusWidgetPublisher.swift */,
 				BB0000512C7F000100000001 /* BedtimeCalculator.swift */,
+				BB0000662C7F000100000001 /* ScheduleTimeFormatter.swift */,
 			);
 			path = Utilities;
 			sourceTree = "<group>";
@@ -594,6 +599,7 @@
 			children = (
 				BB0000552C7F000100000001 /* ScheduleViewSwitcher.swift */,
 				BB0000562C7F000100000001 /* ScheduleBedtimeBanner.swift */,
+				BB0000F12C7F000100000001 /* SchedulePlannerBuddyView.swift */,
 				BB0000652C7F000100000001 /* ScheduleShiftHeaderView.swift */,
 				EE00001B2C7F000100000001 /* Nodes */,
 				EE00001C2C7F000100000001 /* Connectors */,
@@ -837,6 +843,7 @@
 				AA0000542C7F000100000001 /* ScheduleView.swift in Sources */,
 				AA0000552C7F000100000001 /* ScheduleViewSwitcher.swift in Sources */,
 				AA0000562C7F000100000001 /* ScheduleBedtimeBanner.swift in Sources */,
+				AA0000F12C7F000100000001 /* SchedulePlannerBuddyView.swift in Sources */,
 				AA0000572C7F000100000001 /* ScheduleAnchorNodeView.swift in Sources */,
 				AA0000582C7F000100000001 /* ScheduleHabitNodeView.swift in Sources */,
 				AA0000592C7F000100000001 /* ScheduleActivityNodeView.swift in Sources */,
@@ -849,6 +856,7 @@
 				AA0000602C7F000100000001 /* ScheduleAddStepSheet.swift in Sources */,
 				AA0000612C7F000100000001 /* ScheduleEditStepSheet.swift in Sources */,
 				AA0000652C7F000100000001 /* ScheduleShiftHeaderView.swift in Sources */,
+				AA0000662C7F000100000001 /* ScheduleTimeFormatter.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

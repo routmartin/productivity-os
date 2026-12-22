@@ -51,6 +51,11 @@ public final class ScheduleViewModel {
 
     // MARK: - Getters
 
+    public var isLoading: Bool {
+        if case .loading = loadState { return true }
+        return false
+    }
+
     public var nodes: [ScheduleNode] {
         graph?.nodes ?? []
     }
@@ -61,6 +66,18 @@ public final class ScheduleViewModel {
 
     public var phases: [SchedulePhase] {
         graph?.phases ?? []
+    }
+
+    public func currentCircadianPhase(for date: Date = Date()) -> SchedulePhaseId {
+        let hour = Calendar.current.component(.hour, from: date)
+        switch hour {
+        case 5..<12:
+            return .morning
+        case 12..<18:
+            return .afternoon
+        default:
+            return .bedtime
+        }
     }
 
     public var selectedNode: ScheduleNode? {
@@ -135,6 +152,13 @@ public final class ScheduleViewModel {
             self.loadState = .failed(error.localizedDescription)
             self.errorMessage = error.localizedDescription
         }
+    }
+
+    /// Bypasses the shared `APICache` and re-fetches schedule data.
+    /// Used by pull-to-refresh and manual refresh.
+    public func refresh(date: Date? = nil) async {
+        await APICache.shared.evict(prefix: "/api/v1/schedule")
+        await loadData(date: date ?? currentDate)
     }
 
     public func setLayout(_ mode: ScheduleLayoutMode) {

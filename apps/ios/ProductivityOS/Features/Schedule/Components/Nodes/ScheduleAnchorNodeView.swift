@@ -28,12 +28,12 @@ public struct ScheduleAnchorNodeView: View {
                 // Milestone Icon
                 ZStack {
                     Circle()
-                        .fill(isWake ? Color(hex: "FFF7ED") : (isOverflowing ? Color(hex: "FEF3C7") : Color(hex: "EEF2FF")))
+                        .fill(isWake ? Color.dynamic(light: Color(hex: "FFF7ED"), dark: Color(hex: "2D221C")) : (isOverflowing ? Color.dynamic(light: Color(hex: "FEF3C7"), dark: AppColors.nightPriorityMediumBg) : Color.dynamic(light: Color(hex: "EEF2FF"), dark: Color(hex: "222138"))))
                         .frame(width: 42, height: 42)
 
                     Image(systemName: isWake ? "sun.max.fill" : "moon.stars.fill")
                         .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(isWake ? Color(hex: "EA580C") : (isOverflowing ? AppColors.warning : Color(hex: "4F46E5")))
+                        .foregroundStyle(isWake ? Color.dynamic(light: Color(hex: "EA580C"), dark: AppColors.nightAccent) : (isOverflowing ? AppColors.warning : Color.dynamic(light: Color(hex: "4F46E5"), dark: Color(hex: "818CF8"))))
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -56,19 +56,19 @@ public struct ScheduleAnchorNodeView: View {
                             HStack(spacing: 4) {
                                 Image(systemName: "sunrise.fill")
                                     .font(.system(size: 11, weight: .bold))
-                                Text(node.time ?? "06:30")
+                                Text(ScheduleTimeFormatter.formatTo12Hour(node.time ?? "06:30"))
                                     .font(.system(size: 13, weight: .bold, design: .rounded))
                                     .monospacedDigit()
                             }
-                            .foregroundStyle(Color(hex: "C2410C"))
+                            .foregroundStyle(Color.dynamic(light: Color(hex: "C2410C"), dark: AppColors.nightAccent))
                             .padding(.horizontal, 9)
                             .padding(.vertical, 4)
                             .background(
                                 Capsule()
-                                    .fill(Color(hex: "FFF7ED"))
+                                    .fill(Color.dynamic(light: Color(hex: "FFF7ED"), dark: Color(hex: "2D221C")))
                                     .overlay(
                                         Capsule()
-                                            .stroke(Color(hex: "FDBA74"), lineWidth: 1)
+                                            .stroke(Color.dynamic(light: Color(hex: "FDBA74"), dark: Color(hex: "5A331E")), lineWidth: 1)
                                     )
                             )
                             .lineLimit(1)
@@ -78,7 +78,7 @@ public struct ScheduleAnchorNodeView: View {
                                 HStack(spacing: 4) {
                                     Image(systemName: "exclamationmark.triangle.fill")
                                         .font(.system(size: 10, weight: .bold))
-                                    Text(projected)
+                                    Text(ScheduleTimeFormatter.formatTo12Hour(projected))
                                         .font(.system(size: 13, weight: .bold, design: .rounded))
                                         .monospacedDigit()
                                     if let overflow = node.overflowMinutes, overflow > 0 {
@@ -87,15 +87,15 @@ public struct ScheduleAnchorNodeView: View {
                                             .monospacedDigit()
                                     }
                                 }
-                                .foregroundStyle(Color(hex: "B45309"))
+                                .foregroundStyle(Color.dynamic(light: Color(hex: "B45309"), dark: AppColors.nightGold))
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 4)
                                 .background(
                                     Capsule()
-                                        .fill(Color(hex: "FEF3C7"))
+                                        .fill(Color.dynamic(light: Color(hex: "FEF3C7"), dark: AppColors.nightPriorityMediumBg))
                                         .overlay(
                                             Capsule()
-                                                .stroke(Color(hex: "FCD34D"), lineWidth: 1)
+                                                .stroke(Color.dynamic(light: Color(hex: "FCD34D"), dark: Color(hex: "6A5126")), lineWidth: 1)
                                         )
                                 )
                                 .lineLimit(1)
@@ -104,22 +104,22 @@ public struct ScheduleAnchorNodeView: View {
                                 HStack(spacing: 4) {
                                     Image(systemName: "moon.fill")
                                         .font(.system(size: 10, weight: .bold))
-                                    Text(node.targetTime ?? "22:30")
+                                    Text(ScheduleTimeFormatter.formatTo12Hour(node.targetTime ?? "22:30"))
                                         .font(.system(size: 13, weight: .bold, design: .rounded))
                                         .monospacedDigit()
                                     Text("Target")
                                         .font(.system(size: 10, weight: .bold, design: .rounded))
                                         .padding(.leading, 1)
                                 }
-                                .foregroundStyle(Color(hex: "4338CA"))
+                                .foregroundStyle(Color.dynamic(light: Color(hex: "4338CA"), dark: Color(hex: "A5B4FC")))
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 4)
                                 .background(
                                     Capsule()
-                                        .fill(Color(hex: "EEF2FF"))
+                                        .fill(Color.dynamic(light: Color(hex: "EEF2FF"), dark: Color(hex: "222138")))
                                         .overlay(
                                             Capsule()
-                                                .stroke(Color(hex: "C7D2FE"), lineWidth: 1)
+                                                .stroke(Color.dynamic(light: Color(hex: "C7D2FE"), dark: Color(hex: "3C3B6B")), lineWidth: 1)
                                         )
                                 )
                                 .lineLimit(1)
@@ -139,7 +139,7 @@ public struct ScheduleAnchorNodeView: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
                             .stroke(
-                                isWake ? Color(hex: "FDBA74").opacity(0.4) : (isOverflowing ? AppColors.warning.opacity(0.4) : Color(hex: "C7D2FE").opacity(0.4)),
+                                isWake ? Color.dynamic(light: Color(hex: "FDBA74").opacity(0.4), dark: Color(hex: "5A331E").opacity(0.6)) : (isOverflowing ? AppColors.warning.opacity(0.4) : Color.dynamic(light: Color(hex: "C7D2FE").opacity(0.4), dark: Color(hex: "3C3B6B").opacity(0.6))),
                                 lineWidth: 1.5
                             )
                     )

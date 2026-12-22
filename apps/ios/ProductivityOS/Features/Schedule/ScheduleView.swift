@@ -20,81 +20,104 @@ public struct ScheduleView: View {
 
     public var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: AppSpacing.md) {
-                    // Screen Header
-                    headerSection
+            ScrollViewReader { scrollProxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: AppSpacing.md) {
+                        // Screen Header
+                        headerSection
 
-                    // Top Tab Switcher: Routine vs Deep Work
-                    scheduleTabBar
+                        // Top Tab Switcher: Routine vs Deep Work
+                        scheduleTabBar
 
-                    if selectedTab == .routine {
-                        // Dedicated Journey Projection Layout (Morning, Afternoon, Bedtime)
-                        ScheduleJourneyLayoutView(
-                            viewModel: viewModel,
-                            onSelectNode: { node in
-                                selectedNodeForDetail = node
-                            },
-                            onAddStepInPhase: { phase in
-                                addStepTargetPhase = phase
-                                isShowingAddStepSheet = true
-                            }
-                        )
-                    } else {
-                        // Dedicated Deep Work Section (.deepFocus phase nodes)
-                        deepWorkSection
+                        if selectedTab == .routine {
+                            // Dedicated Journey Projection Layout (Morning, Afternoon, Bedtime)
+                            ScheduleJourneyLayoutView(
+                                viewModel: viewModel,
+                                onSelectNode: { node in
+                                    selectedNodeForDetail = node
+                                },
+                                onAddStepInPhase: { phase in
+                                    addStepTargetPhase = phase
+                                    isShowingAddStepSheet = true
+                                }
+                            )
+                        } else {
+                            // Dedicated Deep Work Section (.deepFocus phase nodes)
+                            deepWorkSection
+                                .id(SchedulePhaseId.deepFocus)
+                        }
+                    }
+                    .padding(.horizontal, AppSpacing.lg)
+                    .padding(.top, AppSpacing.sm)
+                    .padding(.bottom, 100) // Clearance for floating bottom tab bar
+                }
+                .refreshable {
+                    await viewModel.refresh()
+                }
+                .background(AppColors.canvas.ignoresSafeArea())
+                #if os(iOS)
+                .toolbar(.hidden, for: .navigationBar)
+                #endif
+                .task {
+                    if case .idle = viewModel.loadState {
+                        await viewModel.loadData()
+                    }
+                    try? await Task.sleep(nanoseconds: 250_000_000)
+                    scrollToActivePhase(proxy: scrollProxy)
+                }
+                .onChange(of: viewModel.loadState) { _, newState in
+                    if newState == .loaded {
+                        Task { @MainActor in
+                            try? await Task.sleep(nanoseconds: 50_000_000)
+                            scrollToActivePhase(proxy: scrollProxy)
+                        }
                     }
                 }
-                .padding(.horizontal, AppSpacing.lg)
-                .padding(.top, AppSpacing.sm)
-                .padding(.bottom, 100) // Clearance for floating bottom tab bar
-            }
-            .background(AppColors.canvas.ignoresSafeArea())
-            #if os(iOS)
-            .toolbar(.hidden, for: .navigationBar)
-            #endif
-            .task {
-                if case .idle = viewModel.loadState {
-                    await viewModel.loadData()
+                .onChange(of: selectedTab) { _, _ in
+                    scrollToActivePhase(proxy: scrollProxy)
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 50_000_000)
+                        scrollToActivePhase(proxy: scrollProxy)
+                    }
                 }
-            }
-            .sheet(item: $selectedNodeForDetail) { node in
-                ScheduleNodeDetailSheet(
-                    node: node,
-                    onToggleHabit: {
-                        viewModel.toggleHabit(node.id)
-                        // Refresh inspection state
-                        if let updated = viewModel.nodes.first(where: { $0.id == node.id }) {
-                            selectedNodeForDetail = updated
-                        }
-                    },
-                    onToggleFocus: {
-                        if node.inFocus ?? false {
-                            viewModel.stopFocus()
-                        } else {
-                            viewModel.startFocus(node.id)
-                        }
-                        if let updated = viewModel.nodes.first(where: { $0.id == node.id }) {
-                            selectedNodeForDetail = updated
-                        }
-                    },
-                    onDelete: {
-                        viewModel.deleteNode(node.id)
-                    },
-                    onUpdate: { payload in
-                        Task {
-                            _ = try? await viewModel.updateStep(id: node.id, payload: payload)
+                .sheet(item: $selectedNodeForDetail) { node in
+                    ScheduleNodeDetailSheet(
+                        node: node,
+                        onToggleHabit: {
+                            viewModel.toggleHabit(node.id)
+                            // Refresh inspection state
                             if let updated = viewModel.nodes.first(where: { $0.id == node.id }) {
                                 selectedNodeForDetail = updated
                             }
+                        },
+                        onToggleFocus: {
+                            if node.inFocus ?? false {
+                                viewModel.stopFocus()
+                            } else {
+                                viewModel.startFocus(node.id)
+                            }
+                            if let updated = viewModel.nodes.first(where: { $0.id == node.id }) {
+                                selectedNodeForDetail = updated
+                            }
+                        },
+                        onDelete: {
+                            viewModel.deleteNode(node.id)
+                        },
+                        onUpdate: { payload in
+                            Task {
+                                _ = try? await viewModel.updateStep(id: node.id, payload: payload)
+                                if let updated = viewModel.nodes.first(where: { $0.id == node.id }) {
+                                    selectedNodeForDetail = updated
+                                }
+                            }
                         }
-                    }
-                )
-            }
-            .sheet(isPresented: $isShowingAddStepSheet) {
-                ScheduleAddStepSheet(initialPhase: addStepTargetPhase) { payload in
-                    Task {
-                        await viewModel.addStep(payload)
+                    )
+                }
+                .sheet(isPresented: $isShowingAddStepSheet) {
+                    ScheduleAddStepSheet(initialPhase: addStepTargetPhase) { payload in
+                        Task {
+                            await viewModel.addStep(payload)
+                        }
                     }
                 }
             }
@@ -120,10 +143,17 @@ public struct ScheduleView: View {
                     .frame(height: 38)
                     .background {
                         if isSelected {
-                            RoundedRectangle(cornerRadius: AppRadius.sm, style: .continuous)
-                                .fill(AppColors.surface)
-                                .shadow(color: Color.black.opacity(0.08), radius: 4, x: 0, y: 2)
-                                .matchedGeometryEffect(id: "active_schedule_tab", in: tabAnimation)
+                            // Hand-drawn selected pill: ink outline + solid offset shadow (ios-schedule-planner-buddy AC-001)
+                            ZStack {
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(AppColors.textPrimary)
+                                    .offset(x: 2, y: 2)
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .fill(AppColors.surface)
+                                RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                    .strokeBorder(AppColors.textPrimary, lineWidth: 2)
+                            }
+                            .matchedGeometryEffect(id: "active_schedule_tab", in: tabAnimation)
                         }
                     }
                     .foregroundStyle(isSelected ? AppColors.primary : AppColors.textSecondary)
@@ -133,9 +163,13 @@ public struct ScheduleView: View {
                 .accessibilityAddTraits(isSelected ? [.isSelected, .isButton] : .isButton)
             }
         }
-        .padding(3)
+        .padding(4)
         .background(AppColors.canvasSecondary)
-        .clipShape(RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
+                .strokeBorder(AppColors.textPrimary, lineWidth: 2)
+        )
     }
 
     private var deepWorkSection: some View {
@@ -146,8 +180,9 @@ public struct ScheduleView: View {
         let timeRange = phase?.timeRange ?? SchedulePhaseId.deepFocus.defaultTimeRange
         let completedCount = deepFocusNodes.filter { $0.completed ?? false }.count
         let totalCount = deepFocusNodes.count
+        let theme = SchedulePhaseId.deepFocus.shiftTheme
 
-        return VStack(alignment: .leading, spacing: 12) {
+        return VStack(alignment: .leading, spacing: 10) {
             ScheduleShiftHeaderView(
                 phaseId: .deepFocus,
                 title: title,
@@ -162,54 +197,93 @@ public struct ScheduleView: View {
                 }
             )
 
-            // Nodes inside Deep Focus Phase
+            // Child nodes indented with vertical guide rail and circular connector dots (AC-003)
             if deepFocusNodes.isEmpty {
-                VStack(spacing: 8) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 28))
-                        .foregroundStyle(AppColors.primary.opacity(0.6))
-                        .padding(.top, 8)
+                HStack(alignment: .center, spacing: 6) {
+                    ZStack {
+                        Circle()
+                            .fill(theme.accent.opacity(0.5))
+                            .frame(width: 5, height: 5)
+                    }
+                    .frame(width: 8)
 
-                    Text("No Deep Work Steps Scheduled")
-                        .font(AppTypography.subheadline)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(AppColors.textPrimary)
+                    VStack(spacing: 8) {
+                        Image(systemName: "sparkles")
+                            .font(.system(size: 26))
+                            .foregroundStyle(theme.accent)
+                            .padding(.top, 8)
 
-                    Text("Add focused task blocks or recharge pauses to protect deep work.")
-                        .font(AppTypography.captionSmall)
-                        .foregroundStyle(AppColors.textSecondary)
-                        .multilineTextAlignment(.center)
+                        Text("No Deep Work Steps Scheduled")
+                            .font(AppTypography.subheadline)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(AppColors.textPrimary)
 
-                    Button {
-                        addStepTargetPhase = .deepFocus
-                        isShowingAddStepSheet = true
-                    } label: {
-                        Text("Add Deep Work Step")
-                            .font(.system(size: 13, weight: .bold))
+                        Text("Add focused task blocks or recharge pauses to protect deep work.")
+                            .font(AppTypography.captionSmall)
+                            .foregroundStyle(AppColors.textSecondary)
+                            .multilineTextAlignment(.center)
+
+                        Button {
+                            addStepTargetPhase = .deepFocus
+                            isShowingAddStepSheet = true
+                        } label: {
+                            HStack(spacing: 4) {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 11, weight: .bold))
+                                Text("Add first step")
+                                    .font(.system(size: 12, weight: .bold))
+                            }
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
-                            .background(Capsule().fill(AppColors.primary))
+                            .background(Capsule().fill(theme.accent))
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 4)
+                        .padding(.bottom, 8)
                     }
-                    .buttonStyle(.plain)
-                    .padding(.top, 4)
-                    .padding(.bottom, 8)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, AppSpacing.sm)
+                    .background(
+                        RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
+                            .fill(AppColors.surface)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
+                                    .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                                    .foregroundStyle(theme.border.opacity(0.8))
+                            )
+                    )
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, AppSpacing.sm)
-                .background(
-                    RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                        .fill(AppColors.surface)
-                        .overlay(
-                            RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                                .stroke(AppColors.surfaceBorder, lineWidth: 1)
-                        )
-                )
+                .padding(.leading, 6)
+                .background(alignment: .leading) {
+                    Rectangle()
+                        .fill(theme.accent.opacity(0.35))
+                        .frame(width: 2)
+                        .padding(.leading, 6 + 3)
+                        .padding(.top, -10)
+                }
             } else {
                 VStack(spacing: 8) {
                     ForEach(deepFocusNodes) { node in
-                        renderNode(node: node)
+                        HStack(alignment: .center, spacing: 6) {
+                            ZStack {
+                                Circle()
+                                    .fill(theme.accent)
+                                    .frame(width: 5, height: 5)
+                            }
+                            .frame(width: 8)
+
+                            renderNode(node: node)
+                        }
                     }
+                }
+                .padding(.leading, 6)
+                .background(alignment: .leading) {
+                    Rectangle()
+                        .fill(theme.accent.opacity(0.35))
+                        .frame(width: 2)
+                        .padding(.leading, 6 + 3)
+                        .padding(.top, -10)
                 }
             }
         }
@@ -285,30 +359,62 @@ public struct ScheduleView: View {
                     .foregroundStyle(AppColors.textSecondary)
             }
 
-            Spacer()
+            Spacer(minLength: 8)
+
+            // Planner buddy mirrors today's progress on the selected tab (ios-schedule-planner-buddy AC-002/003)
+            SchedulePlannerBuddyView(mood: buddyMood)
+                .frame(width: 60, height: 62)
+                .animation(AppMotion.standard, value: buddyMood)
 
             Button {
                 addStepTargetPhase = selectedTab == .deepWork ? .deepFocus : .morning
                 isShowingAddStepSheet = true
             } label: {
+                // Hand-drawn + button: ink outline + solid offset shadow (ios-schedule-planner-buddy AC-004)
                 ZStack {
                     Circle()
+                        .fill(AppColors.textPrimary)
+                        .frame(width: 44, height: 44)
+                        .offset(x: 3, y: 3)
+
+                    Circle()
                         .fill(AppColors.primary)
-                        .frame(width: 42, height: 42)
+                        .frame(width: 44, height: 44)
+
+                    Circle()
+                        .strokeBorder(AppColors.textPrimary, lineWidth: 2)
+                        .frame(width: 44, height: 44)
 
                     Image(systemName: "plus")
                         .font(.system(size: 18, weight: .bold))
                         .foregroundStyle(.white)
                 }
-                .shadow(color: AppColors.primary.opacity(0.3), radius: 8, x: 0, y: 3)
+                .padding(.trailing, 3)
+                .padding(.bottom, 3)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("Add step")
         }
+    }
+
+    private var buddyMood: PlannerBuddyMood {
+        PlannerBuddyMood.mood(for: viewModel.nodes, tab: selectedTab)
     }
 
     private var todayDateFormatted: String {
         let formatter = DateFormatter()
         formatter.dateFormat = "EEEE, MMMM d"
         return formatter.string(from: Date())
+    }
+
+    private func scrollToActivePhase(proxy: ScrollViewProxy, animated: Bool = true) {
+        let targetId: SchedulePhaseId = selectedTab == .deepWork ? .deepFocus : viewModel.currentCircadianPhase()
+        if animated {
+            withAnimation(AppMotion.spring) {
+                proxy.scrollTo(targetId, anchor: .top)
+            }
+        } else {
+            proxy.scrollTo(targetId, anchor: .top)
+        }
     }
 }

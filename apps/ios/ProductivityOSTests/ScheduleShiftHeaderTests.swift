@@ -16,27 +16,27 @@ final class ScheduleShiftHeaderTests: XCTestCase {
     func testAfternoonShiftTheme() {
         let theme = ScheduleShiftTheme.theme(for: .afternoon)
         XCTAssertEqual(theme.icon, "bolt.fill")
-        XCTAssertEqual(theme.accentHex, "2563EB")
-        XCTAssertEqual(theme.backgroundHex, "EFF6FF")
-        XCTAssertEqual(theme.borderHex, "93C5FD")
+        XCTAssertEqual(theme.accentHex, "0284C7")
+        XCTAssertEqual(theme.backgroundHex, "F0F9FF")
+        XCTAssertEqual(theme.borderHex, "7DD3FC")
         XCTAssertEqual(SchedulePhaseId.afternoon.shiftTheme, theme)
     }
 
     func testBedtimeShiftTheme() {
         let theme = ScheduleShiftTheme.theme(for: .bedtime)
         XCTAssertEqual(theme.icon, "moon.stars.fill")
-        XCTAssertEqual(theme.accentHex, "6366F1")
+        XCTAssertEqual(theme.accentHex, "4338CA")
         XCTAssertEqual(theme.backgroundHex, "EEF2FF")
-        XCTAssertEqual(theme.borderHex, "C7D2FE")
+        XCTAssertEqual(theme.borderHex, "A5B4FC")
         XCTAssertEqual(SchedulePhaseId.bedtime.shiftTheme, theme)
     }
 
     func testDeepFocusShiftTheme() {
         let theme = ScheduleShiftTheme.theme(for: .deepFocus)
         XCTAssertEqual(theme.icon, "brain.head.profile")
-        XCTAssertEqual(theme.accentHex, "7C3AED")
-        XCTAssertEqual(theme.backgroundHex, "F5F3FF")
-        XCTAssertEqual(theme.borderHex, "DDD6FE")
+        XCTAssertEqual(theme.accentHex, "9333EA")
+        XCTAssertEqual(theme.backgroundHex, "FAF5FF")
+        XCTAssertEqual(theme.borderHex, "E9D5FF")
         XCTAssertEqual(SchedulePhaseId.deepFocus.shiftTheme, theme)
     }
 
@@ -51,7 +51,7 @@ final class ScheduleShiftHeaderTests: XCTestCase {
             totalCount: 3,
             onAddStep: {}
         )
-        XCTAssertEqual(morningHeader.kickerText, "SHIFT 01 · 06:30 – 09:00")
+        XCTAssertEqual(morningHeader.kickerText, "SHIFT 01 · 6:30 AM – 9:00 AM")
 
         let afternoonHeader = ScheduleShiftHeaderView(
             phaseId: .afternoon,
@@ -63,7 +63,7 @@ final class ScheduleShiftHeaderTests: XCTestCase {
             totalCount: 4,
             onAddStep: {}
         )
-        XCTAssertEqual(afternoonHeader.kickerText, "SHIFT 02 · 12:30 – 18:00")
+        XCTAssertEqual(afternoonHeader.kickerText, "SHIFT 02 · 12:30 PM – 6:00 PM")
 
         let bedtimeHeader = ScheduleShiftHeaderView(
             phaseId: .bedtime,
@@ -75,7 +75,7 @@ final class ScheduleShiftHeaderTests: XCTestCase {
             totalCount: 3,
             onAddStep: {}
         )
-        XCTAssertEqual(bedtimeHeader.kickerText, "SHIFT 03 · 21:00 – 22:30")
+        XCTAssertEqual(bedtimeHeader.kickerText, "SHIFT 03 · 9:00 PM – 10:30 PM")
     }
 
     func testDeepFocusKickerFormatting() {
@@ -89,7 +89,7 @@ final class ScheduleShiftHeaderTests: XCTestCase {
             totalCount: 2,
             onAddStep: {}
         )
-        XCTAssertEqual(deepFocusHeader.kickerText, "DEEP FOCUS · 09:00 – 12:30")
+        XCTAssertEqual(deepFocusHeader.kickerText, "DEEP FOCUS · 9:00 AM – 12:30 PM")
     }
 
     func testEmptyTimeRangeKicker() {

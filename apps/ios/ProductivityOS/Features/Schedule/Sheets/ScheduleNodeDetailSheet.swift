@@ -62,7 +62,7 @@ public struct ScheduleNodeDetailSheet: View {
                                 HStack(spacing: 4) {
                                     Image(systemName: "clock.fill")
                                         .font(.system(size: 10, weight: .bold))
-                                    Text(time)
+                                    Text(ScheduleTimeFormatter.formatTo12Hour(time))
                                         .font(.system(size: 12, weight: .bold, design: .rounded))
                                         .monospacedDigit()
                                 }
@@ -118,7 +118,7 @@ public struct ScheduleNodeDetailSheet: View {
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .background(
                                     RoundedRectangle(cornerRadius: AppRadius.sm)
-                                        .fill(Color(hex: "F8F7FB"))
+                                        .fill(Color.dynamic(light: Color(hex: "F8F7FB"), dark: AppColors.nightSurfaceElevated))
                                 )
                         }
                     }
@@ -160,12 +160,12 @@ public struct ScheduleNodeDetailSheet: View {
                             }
                             .font(AppTypography.body)
                             .fontWeight(.semibold)
-                            .foregroundStyle(Color(hex: "EF4444"))
+                            .foregroundStyle(Color.dynamic(light: Color(hex: "EF4444"), dark: AppColors.nightPriorityHighText))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 14)
                             .background(
                                 RoundedRectangle(cornerRadius: AppRadius.md)
-                                    .fill(Color(hex: "FEF2F2"))
+                                    .fill(Color.dynamic(light: Color(hex: "FEF2F2"), dark: Color(hex: "3D2520")))
                             )
                         }
                         .padding(.top, AppSpacing.xs)
@@ -255,7 +255,7 @@ public struct ScheduleNodeDetailSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: AppRadius.md)
-                        .fill(isCompletedHabit ? Color(hex: "F0FDF4") : AppColors.surface)
+                        .fill(isCompletedHabit ? Color.dynamic(light: Color(hex: "F0FDF4"), dark: Color(hex: "1F2E23")) : AppColors.surface)
                         .overlay(
                             RoundedRectangle(cornerRadius: AppRadius.md)
                                 .stroke(isCompletedHabit ? AppColors.success.opacity(0.3) : AppColors.surfaceBorder, lineWidth: 1)
@@ -269,7 +269,7 @@ public struct ScheduleNodeDetailSheet: View {
                     Text("🔥 \(streak)")
                         .font(AppTypography.headline)
                         .fontWeight(.bold)
-                        .foregroundStyle(Color(hex: "EA580C"))
+                        .foregroundStyle(Color.dynamic(light: Color(hex: "EA580C"), dark: AppColors.nightAccent))
 
                     Text("Day Streak")
                         .font(AppTypography.captionSmall)
@@ -278,7 +278,7 @@ public struct ScheduleNodeDetailSheet: View {
                 .padding(AppSpacing.md)
                 .background(
                     RoundedRectangle(cornerRadius: AppRadius.md)
-                        .fill(Color(hex: "FFF7ED"))
+                        .fill(Color.dynamic(light: Color(hex: "FFF7ED"), dark: Color(hex: "2D221C")))
                 )
             }
         }
@@ -338,7 +338,7 @@ public struct ScheduleNodeDetailSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: AppRadius.md)
-                .fill(Color(hex: "F5F3FF"))
+                .fill(Color.dynamic(light: Color(hex: "F5F3FF"), dark: Color(hex: "222138")))
         )
     }
 
@@ -361,7 +361,7 @@ public struct ScheduleNodeDetailSheet: View {
                     VStack(spacing: 4) {
                         ZStack {
                             RoundedRectangle(cornerRadius: 6)
-                                .fill(day.completed ? AppColors.success : Color(hex: "E2E8F0"))
+                                .fill(day.completed ? AppColors.success : Color.dynamic(light: Color(hex: "E2E8F0"), dark: AppColors.nightSurfaceElevated))
                                 .frame(height: 32)
 
                             if day.completed {
@@ -393,10 +393,12 @@ public struct ScheduleNodeDetailSheet: View {
 
     @ViewBuilder
     private var timeAndDurationHeroCard: some View {
-        let startTime = node.time ?? node.targetTime
+        let rawStart = node.time ?? node.targetTime
+        let startTime = rawStart != nil ? ScheduleTimeFormatter.formatTo12Hour(rawStart) : nil
         let duration = node.durationMinutes
-        let calculatedEnd = (startTime != nil && duration != nil) ? calculateEndTime(startTime: startTime!, durationMinutes: duration!) : nil
-        let endTime = calculatedEnd ?? node.projectedTime
+        let calculatedEnd = (rawStart != nil && duration != nil) ? calculateEndTime(startTime: rawStart!, durationMinutes: duration!) : nil
+        let rawEnd = calculatedEnd ?? node.projectedTime
+        let endTime = rawEnd != nil ? ScheduleTimeFormatter.formatTo12Hour(rawEnd) : nil
 
         if startTime != nil || duration != nil {
             VStack(spacing: 14) {
@@ -481,13 +483,13 @@ public struct ScheduleNodeDetailSheet: View {
                     GeometryReader { geo in
                         ZStack(alignment: .leading) {
                             RoundedRectangle(cornerRadius: 4)
-                                .fill(Color(hex: "F1F5F9"))
+                                .fill(Color.dynamic(light: Color(hex: "F1F5F9"), dark: AppColors.nightSurfaceElevated))
                                 .frame(height: 8)
 
                             RoundedRectangle(cornerRadius: 4)
                                 .fill(
                                     LinearGradient(
-                                        colors: [Color(hex: "818CF8"), AppColors.primary],
+                                        colors: [Color.dynamic(light: Color(hex: "818CF8"), dark: AppColors.nightAccentDark), AppColors.primary],
                                         startPoint: .leading,
                                         endPoint: .trailing
                                     )
@@ -578,17 +580,26 @@ public struct ScheduleNodeDetailSheet: View {
 
     private func calculateEndTime(startTime: String, durationMinutes: Int) -> String? {
         let clean = startTime.trimmingCharacters(in: .whitespacesAndNewlines)
+        let isPM = clean.uppercased().contains("PM")
+        let isAM = clean.uppercased().contains("AM")
         let parts = clean.components(separatedBy: ":")
         guard parts.count >= 2,
-              let startHours = Int(parts[0].trimmingCharacters(in: .whitespaces)),
-              let startMins = Int(parts[1].prefix(2).trimmingCharacters(in: .whitespaces)) else {
+              let rawHours = Int(parts[0].trimmingCharacters(in: .whitespaces)),
+              let rawMins = Int(parts[1].prefix(2).trimmingCharacters(in: .whitespaces)) else {
             return nil
         }
-        let totalStartMinutes = (startHours * 60) + startMins
+        var startHours = rawHours
+        if isPM && startHours < 12 {
+            startHours += 12
+        } else if isAM && startHours == 12 {
+            startHours = 0
+        }
+        let totalStartMinutes = (startHours * 60) + rawMins
         let totalEndMinutes = (totalStartMinutes + durationMinutes) % (24 * 60)
         let endHours = totalEndMinutes / 60
         let endMins = totalEndMinutes % 60
-        return String(format: "%02d:%02d", endHours, endMins)
+        let rawEnd = String(format: "%02d:%02d", endHours, endMins)
+        return ScheduleTimeFormatter.formatTo12Hour(rawEnd)
     }
 
     private func formatDuration(_ minutes: Int) -> String {
@@ -619,7 +630,7 @@ public struct ScheduleNodeDetailSheet: View {
                         .font(AppTypography.caption)
                         .foregroundStyle(AppColors.textSecondary)
                     Spacer()
-                    Text(time)
+                    Text(ScheduleTimeFormatter.formatTo12Hour(time))
                         .font(AppTypography.caption)
                         .fontWeight(.bold)
                         .monospacedDigit()

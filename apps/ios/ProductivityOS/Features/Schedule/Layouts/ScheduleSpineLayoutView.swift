@@ -36,7 +36,7 @@ public struct ScheduleSpineLayoutView: View {
                             .font(AppTypography.headline)
                             .foregroundStyle(AppColors.textPrimary)
 
-                        Text(phase.timeRange)
+                        Text(ScheduleTimeFormatter.formatTimeRangeTo12Hour(phase.timeRange))
                             .font(AppTypography.captionSmall)
                             .foregroundStyle(AppColors.textSecondary)
                     }
