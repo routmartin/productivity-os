@@ -10,7 +10,13 @@ pnpm install
 pnpm dev        # http://localhost:5173
 ```
 
-Sign in with any email and a password of 8+ characters (mock auth).
+Every feature calls the real API by default, so the backend must be running
+on `localhost:8080`. `make preview` from the repo root starts the database,
+API, and web app together. Register an account to sign in.
+
+To run without a backend, use `make web-mock` from the repo root (or
+`VITE_USE_MOCK_DATA=true pnpm dev` here). In mock mode, sign in with any
+email and a password of 8+ characters.
 
 ## Scripts
 
@@ -35,6 +41,7 @@ src/
 
 ## Notes
 
-- Mock auth by default; set `VITE_USE_MOCK_AUTH=false` to call the real
-  `POST /api/v1/auth/login` (run the backend + `docker compose up -d`).
+- Mock data is opt-in (`src/lib/mock.ts`): `VITE_USE_MOCK_DATA=true` mocks
+  every feature, and `VITE_USE_MOCK_{FEATURE}=true` mocks one, e.g.
+  `VITE_USE_MOCK_AUTH=true`.
 - Today states can be previewed via `?preview=loading|error|empty`.

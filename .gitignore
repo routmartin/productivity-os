@@ -5,6 +5,9 @@ build/
 out/
 **/build/
 
+# Eclipse / VS Code Java compiler output (copies of the Kotlin source)
+apps/api/bin/
+
 # IDE
 .idea/
 *.iml
