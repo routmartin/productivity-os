@@ -43,6 +43,33 @@ final class ScheduleViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.overflowMinutes, 0)
     }
 
+    func testSavedScheduleShowsEvenWhenItIsStaleAndTheRequestFails() async throws {
+        let date = Date()
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        let day = formatter.string(from: date)
+
+        let store = ScheduleLocalStore(container: try ScheduleLocalStore.makeInMemoryContainer())
+        let saved = ScheduleService.createSampleBlueprint(for: day)
+        await store.save(try JSONEncoder().encode(saved), userId: "test-user", date: day, now: .distantPast)
+
+        // Unauthorized is the one failure the service does not replace with a fallback graph,
+        // so any graph on screen can only come from the pre-request cache read.
+        mockAPIClient.defaultResponse = .failure(APIError.unauthorized(code: nil, message: nil))
+        let service = ScheduleService(
+            apiClient: mockAPIClient,
+            cache: APICache(),
+            localStore: store,
+            userIdProvider: { "test-user" }
+        )
+        let viewModel = ScheduleViewModel(scheduleService: service)
+
+        await viewModel.loadData(date: date)
+
+        XCTAssertEqual(viewModel.nodes.count, saved.nodes.count)
+    }
+
     func testDefaultLayoutIsJourney() {
         let viewModel = makeViewModel()
         XCTAssertEqual(viewModel.activeLayout, .journey)

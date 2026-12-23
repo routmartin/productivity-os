@@ -143,6 +143,10 @@ public final class ScheduleViewModel {
         currentDate = date
         loadState = .loading
         errorMessage = nil
+        // Show the saved copy while the network request is in flight.
+        if graph == nil, let cached = await scheduleService.cachedSchedule(for: date) {
+            graph = cached
+        }
         do {
             let loadedGraph = try await scheduleService.loadSchedule(for: date)
             self.graph = loadedGraph

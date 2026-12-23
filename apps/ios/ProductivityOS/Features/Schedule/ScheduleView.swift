@@ -29,7 +29,9 @@ public struct ScheduleView: View {
                         // Top Tab Switcher: Routine vs Deep Work
                         scheduleTabBar
 
-                        if selectedTab == .routine {
+                        if viewModel.graph == nil {
+                            loadingSection
+                        } else if selectedTab == .routine {
                             // Dedicated Journey Projection Layout (Morning, Afternoon, Bedtime)
                             ScheduleJourneyLayoutView(
                                 viewModel: viewModel,
@@ -60,13 +62,15 @@ public struct ScheduleView: View {
                 #endif
                 .task {
                     if case .idle = viewModel.loadState {
+                        // First load: scrolling happens once the phases appear (below).
                         await viewModel.loadData()
+                    } else {
+                        try? await Task.sleep(nanoseconds: 250_000_000)
+                        scrollToActivePhase(proxy: scrollProxy)
                     }
-                    try? await Task.sleep(nanoseconds: 250_000_000)
-                    scrollToActivePhase(proxy: scrollProxy)
                 }
-                .onChange(of: viewModel.loadState) { _, newState in
-                    if newState == .loaded {
+                .onChange(of: viewModel.phases.isEmpty) { _, isEmpty in
+                    if !isEmpty {
                         Task { @MainActor in
                             try? await Task.sleep(nanoseconds: 50_000_000)
                             scrollToActivePhase(proxy: scrollProxy)
@@ -170,6 +174,28 @@ public struct ScheduleView: View {
             RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .strokeBorder(AppColors.textPrimary, lineWidth: 2)
         )
+    }
+
+    /// Shown until there is a schedule to draw, so a slow request never looks like an empty day.
+    private var loadingSection: some View {
+        VStack(spacing: AppSpacing.sm) {
+            if case .failed(let message) = viewModel.loadState {
+                Text(message)
+                    .font(AppTypography.subheadline)
+                    .foregroundStyle(AppColors.textSecondary)
+                    .multilineTextAlignment(.center)
+                Button("Try again") {
+                    Task { await viewModel.refresh() }
+                }
+            } else {
+                ProgressView()
+                Text("Loading your schedule…")
+                    .font(AppTypography.subheadline)
+                    .foregroundStyle(AppColors.textSecondary)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, AppSpacing.lg)
     }
 
     private var deepWorkSection: some View {

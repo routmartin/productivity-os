@@ -3,6 +3,8 @@ import SwiftData
 
 public protocol ScheduleServicing: Sendable {
     func loadSchedule(for date: Date) async throws -> ScheduleGraph
+    /// The schedule last saved on this device for `date`, however old. Never hits the network.
+    func cachedSchedule(for date: Date) async -> ScheduleGraph?
     func toggleHabit(habitId: UUID, for date: Date) async throws -> ToggleHabitResponse
     func addStep(_ payload: AddStepPayload, for date: Date) async throws -> ScheduleNode
     func updateStep(id: String, payload: UpdateStepPayload, for date: Date) async throws -> ScheduleNode
@@ -196,6 +198,12 @@ public final class ScheduleService: ScheduleServicing {
         } catch {
             return await offlineFallback(userId: userId, date: dateString)
         }
+    }
+
+    public func cachedSchedule(for date: Date) async -> ScheduleGraph? {
+        let dateString = Self.isoDateFormatter.string(from: date)
+        guard let stored = await localStore.load(userId: currentUserId(), date: dateString) else { return nil }
+        return try? Self.decodeSchedule(data: stored.data)
     }
 
     /// Serves the last persisted schedule for this user/date when the network
