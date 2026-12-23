@@ -28,12 +28,12 @@ public struct ScheduleAnchorNodeView: View {
                 // Milestone Icon
                 ZStack {
                     Circle()
-                        .fill(isWake ? Color.dynamic(light: Color(hex: "FFF7ED"), dark: Color(hex: "2D221C")) : (isOverflowing ? Color.dynamic(light: Color(hex: "FEF3C7"), dark: AppColors.nightPriorityMediumBg) : Color.dynamic(light: Color(hex: "EEF2FF"), dark: Color(hex: "222138"))))
+                        .fill(isWake ? Color.dynamic(light: Color(hex: "FFF7ED"), dark: AppColors.nightMorningBg) : (isOverflowing ? Color.dynamic(light: Color(hex: "FEF3C7"), dark: AppColors.nightPriorityMediumBg) : Color.dynamic(light: Color(hex: "EEF2FF"), dark: AppColors.nightBedtimeBg)))
                         .frame(width: 42, height: 42)
 
                     Image(systemName: isWake ? "sun.max.fill" : "moon.stars.fill")
                         .font(.system(size: 20, weight: .semibold))
-                        .foregroundStyle(isWake ? Color.dynamic(light: Color(hex: "EA580C"), dark: AppColors.nightAccent) : (isOverflowing ? AppColors.warning : Color.dynamic(light: Color(hex: "4F46E5"), dark: Color(hex: "818CF8"))))
+                        .foregroundStyle(isWake ? Color.dynamic(light: Color(hex: "EA580C"), dark: AppColors.nightAccent) : (isOverflowing ? AppColors.warning : Color.dynamic(light: Color(hex: "4F46E5"), dark: AppColors.nightBedtimeAccent)))
                 }
 
                 VStack(alignment: .leading, spacing: 4) {
@@ -65,10 +65,10 @@ public struct ScheduleAnchorNodeView: View {
                             .padding(.vertical, 4)
                             .background(
                                 Capsule()
-                                    .fill(Color.dynamic(light: Color(hex: "FFF7ED"), dark: Color(hex: "2D221C")))
+                                    .fill(Color.dynamic(light: Color(hex: "FFF7ED"), dark: AppColors.nightMorningBg))
                                     .overlay(
                                         Capsule()
-                                            .stroke(Color.dynamic(light: Color(hex: "FDBA74"), dark: Color(hex: "5A331E")), lineWidth: 1)
+                                            .stroke(Color.dynamic(light: Color(hex: "FDBA74"), dark: AppColors.nightMorningBorder), lineWidth: 1)
                                     )
                             )
                             .lineLimit(1)
@@ -111,15 +111,15 @@ public struct ScheduleAnchorNodeView: View {
                                         .font(.system(size: 10, weight: .bold, design: .rounded))
                                         .padding(.leading, 1)
                                 }
-                                .foregroundStyle(Color.dynamic(light: Color(hex: "4338CA"), dark: Color(hex: "A5B4FC")))
+                                .foregroundStyle(Color.dynamic(light: Color(hex: "4338CA"), dark: AppColors.nightBedtimeAccent))
                                 .padding(.horizontal, 9)
                                 .padding(.vertical, 4)
                                 .background(
                                     Capsule()
-                                        .fill(Color.dynamic(light: Color(hex: "EEF2FF"), dark: Color(hex: "222138")))
+                                        .fill(Color.dynamic(light: Color(hex: "EEF2FF"), dark: AppColors.nightBedtimeBg))
                                         .overlay(
                                             Capsule()
-                                                .stroke(Color.dynamic(light: Color(hex: "C7D2FE"), dark: Color(hex: "3C3B6B")), lineWidth: 1)
+                                                .stroke(Color.dynamic(light: Color(hex: "C7D2FE"), dark: AppColors.nightBedtimeBorder), lineWidth: 1)
                                         )
                                 )
                                 .lineLimit(1)
@@ -139,7 +139,7 @@ public struct ScheduleAnchorNodeView: View {
                     .overlay(
                         RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
                             .stroke(
-                                isWake ? Color.dynamic(light: Color(hex: "FDBA74").opacity(0.4), dark: Color(hex: "5A331E").opacity(0.6)) : (isOverflowing ? AppColors.warning.opacity(0.4) : Color.dynamic(light: Color(hex: "C7D2FE").opacity(0.4), dark: Color(hex: "3C3B6B").opacity(0.6))),
+                                isWake ? Color.dynamic(light: Color(hex: "FDBA74").opacity(0.4), dark: AppColors.nightMorningBorder.opacity(0.6)) : (isOverflowing ? AppColors.warning.opacity(0.4) : Color.dynamic(light: Color(hex: "C7D2FE").opacity(0.4), dark: AppColors.nightBedtimeBorder.opacity(0.6))),
                                 lineWidth: 1.5
                             )
                     )

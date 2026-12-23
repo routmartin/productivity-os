@@ -62,7 +62,7 @@ public struct ScheduleHabitNodeView: View {
                             .padding(.vertical, 3)
                             .background(
                                 Capsule()
-                                    .fill(Color.dynamic(light: Color(hex: "FFEDD5"), dark: Color(hex: "2D221C")))
+                                    .fill(Color.dynamic(light: Color(hex: "FFEDD5"), dark: AppColors.nightMorningBg))
                             )
                         }
 
@@ -162,7 +162,7 @@ public struct ScheduleHabitNodeView: View {
             .padding(AppSpacing.md)
             .background(
                 RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
-                    .fill(isCompleted ? Color.dynamic(light: Color(hex: "F7FBF8"), dark: Color(hex: "1F2E23")) : AppColors.surface)
+                    .fill(isCompleted ? Color.dynamic(light: Color(hex: "F7FBF8"), dark: AppColors.nightCompletedBg) : AppColors.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: AppRadius.md, style: .continuous)
                             .stroke(isCompleted ? AppColors.success.opacity(0.3) : AppColors.surfaceBorder, lineWidth: 1)

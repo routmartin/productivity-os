@@ -106,7 +106,7 @@ public struct MiniFocusBarView: View {
                 .frame(width: 32, height: 32)
                 .background(
                     Circle()
-                        .fill(isPaused ? AppColors.nightAccent : Color.white.opacity(0.18))
+                        .fill(isPaused ? AppColors.nightAccentFill : Color.white.opacity(0.18))
                 )
                 .frame(width: 44, height: 44)
                 .contentShape(Rectangle())

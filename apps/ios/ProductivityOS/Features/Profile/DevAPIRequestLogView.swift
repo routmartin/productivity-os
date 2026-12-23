@@ -92,7 +92,7 @@ public struct DevAPIRequestLogView: View {
                         .padding(.vertical, 6)
                         .foregroundStyle(isActive ? Color.white : AppColors.textPrimary)
                         .background(
-                            Capsule().fill(isActive ? AppColors.primary : AppColors.surface)
+                            Capsule().fill(isActive ? AppColors.primaryFill : AppColors.surface)
                         )
                         .overlay(
                             Capsule().stroke(isActive ? Color.clear : AppColors.surfaceBorder, lineWidth: 1)

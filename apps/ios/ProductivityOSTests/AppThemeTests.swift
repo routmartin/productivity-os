@@ -139,31 +139,83 @@ final class AppThemeTests: XCTestCase {
     }
 
     func testClaudeCodeColorTokens() {
-        XCTAssertEqual(AppColors.nightCanvas, Color(hex: "141413"))
-        XCTAssertEqual(AppColors.nightSurface, Color(hex: "1F1E1D"))
-        XCTAssertEqual(AppColors.nightSurfaceElevated, Color(hex: "2B2A27"))
-        XCTAssertEqual(AppColors.nightBorder, Color(hex: "383834"))
-        XCTAssertEqual(AppColors.nightTextPrimary, Color(hex: "F4F3EE"))
-        XCTAssertEqual(AppColors.nightTextSecondary, Color(hex: "B1ADA1"))
-        XCTAssertEqual(AppColors.nightTextTertiary, Color(hex: "7A766B"))
-        XCTAssertEqual(AppColors.nightAccent, Color(hex: "C15F3C"))
+        XCTAssertEqual(AppColors.nightCanvas, Color(hex: "1C1B19"))
+        XCTAssertEqual(AppColors.nightSurface, Color(hex: "262523"))
+        XCTAssertEqual(AppColors.nightSurfaceElevated, Color(hex: "32302D"))
+        XCTAssertEqual(AppColors.nightBorder, Color(hex: "3A3835"))
+        XCTAssertEqual(AppColors.nightTextPrimary, Color(hex: "E6E3DA"))
+        XCTAssertEqual(AppColors.nightTextSecondary, Color(hex: "B4B0A5"))
+        XCTAssertEqual(AppColors.nightTextTertiary, Color(hex: "928E83"))
+        XCTAssertEqual(AppColors.nightAccent, Color(hex: "DD8A68"))
         XCTAssertEqual(AppColors.nightAccentDark, Color(hex: "A84F30"))
         XCTAssertEqual(AppColors.nightGold, Color(hex: "E8C47C"))
         XCTAssertEqual(AppColors.nightSage, Color(hex: "7EC699"))
 
-        XCTAssertEqual(AppColors.nightPriorityHighBg, Color(hex: "3A231C"))
-        XCTAssertEqual(AppColors.nightPriorityHighText, Color(hex: "C15F3C"))
+        XCTAssertEqual(AppColors.nightPriorityHighBg, Color(hex: "38291F"))
+        XCTAssertEqual(AppColors.nightPriorityHighText, Color(hex: "DD8A68"))
         XCTAssertEqual(AppColors.nightPriorityMediumBg, Color(hex: "3B321D"))
         XCTAssertEqual(AppColors.nightPriorityMediumText, Color(hex: "E8C47C"))
         XCTAssertEqual(AppColors.nightPriorityLowBg, Color(hex: "223326"))
         XCTAssertEqual(AppColors.nightPriorityLowText, Color(hex: "7EC699"))
 
-        XCTAssertEqual(AppColors.cozyCanvasDark, Color(hex: "141413"))
+        XCTAssertEqual(AppColors.cozyCanvasDark, Color(hex: "1C1B19"))
         XCTAssertEqual(AppColors.cozyAccent, Color(hex: "C15F3C"))
-        XCTAssertEqual(AppColors.flapCardDark, Color(hex: "1F1E1D"))
-        XCTAssertEqual(AppColors.flapTextLight, Color(hex: "F4F3EE"))
+        XCTAssertEqual(AppColors.flapCardDark, Color(hex: "262523"))
+        XCTAssertEqual(AppColors.flapTextLight, Color(hex: "E6E3DA"))
 
         _ = AppColors.nightAccentGradient
+    }
+
+    // MARK: - ios-soft-dark-theme
+
+    private func darkContrast(_ foreground: Color, on background: Color) -> Double {
+        func luminance(_ color: Color) -> Double {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            #if canImport(UIKit)
+            UIColor(color)
+                .resolvedColor(with: UITraitCollection(userInterfaceStyle: .dark))
+                .getRed(&r, green: &g, blue: &b, alpha: &a)
+            #elseif canImport(AppKit)
+            NSAppearance(named: .darkAqua)?.performAsCurrentDrawingAppearance {
+                NSColor(color).usingColorSpace(.sRGB)?.getRed(&r, green: &g, blue: &b, alpha: &a)
+            }
+            #endif
+            let linear = [r, g, b].map { c -> Double in
+                let v = Double(c)
+                return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+        let values = [luminance(foreground), luminance(background)].sorted()
+        return (values[1] + 0.05) / (values[0] + 0.05)
+    }
+
+    func testSoftDarkPrimaryTextIsReadableWithoutGlare() {
+        for background in [AppColors.canvas, AppColors.surface] {
+            let ratio = darkContrast(AppColors.textPrimary, on: background)
+            XCTAssertGreaterThanOrEqual(ratio, 7, "AC-001")
+            XCTAssertLessThanOrEqual(ratio, 14, "AC-001")
+        }
+    }
+
+    func testSoftDarkSupportingTextContrast() {
+        var pairs: [(String, Color, Color)] = [
+            ("secondary", AppColors.textSecondary, AppColors.surface),
+            ("tertiary", AppColors.textTertiary, AppColors.surface),
+            ("accent", AppColors.primary, AppColors.surface),
+            ("high priority", AppColors.priorityHighText, AppColors.priorityHighBackground),
+        ]
+        for phaseId in SchedulePhaseId.allCases {
+            let theme = phaseId.shiftTheme
+            pairs.append(("\(phaseId) label", theme.accent, theme.background))
+        }
+        for (name, foreground, background) in pairs {
+            XCTAssertGreaterThanOrEqual(darkContrast(foreground, on: background), 4.5, "AC-002 \(name)")
+        }
+    }
+
+    func testSoftDarkAccentFillCarriesWhiteContent() {
+        XCTAssertGreaterThanOrEqual(darkContrast(.white, on: AppColors.primaryFill), 4.5, "AC-003")
     }
 
     func testClaudeApproachableCozyColorTokens() {

@@ -21,10 +21,12 @@ public enum AppColors {
     public static let primaryDark = Color.dynamic(light: Color(hex: "A84F30"), dark: nightAccentDark)
     /// Soft terracotta wash for badges, subtle backgrounds, and pill indicators
     public static let primaryTint = Color.dynamic(light: Color(hex: "F8ECE7"), dark: nightAccent.opacity(0.15))
+    /// Solid accent for surfaces that carry white content; `primary` is for text and icons.
+    public static let primaryFill = Color.dynamic(light: Color(hex: "C15F3C"), dark: nightAccentFill)
     /// Vibrant terracotta gradient for hero buttons
     public static let primaryGradient = LinearGradient(
         colors: [
-            Color.dynamic(light: Color(hex: "C15F3C"), dark: nightAccent),
+            primaryFill,
             Color.dynamic(light: Color(hex: "A84F30"), dark: nightAccentDark)
         ],
         startPoint: .topLeading,
@@ -94,7 +96,7 @@ public enum AppColors {
     /// Warm linen/oat canvas for light cozy mode
     public static let cozyCanvasLight = Color(hex: "F4F3EE")
     /// Deep espresso/charcoal background for dark focus
-    public static let cozyCanvasDark = Color(hex: "141413")
+    public static let cozyCanvasDark = Color(hex: "1C1B19")
 
     /// Solid beech / natural warm oak pedestal top
     public static let woodPedestalLight = Color(hex: "D7A878")
@@ -106,7 +108,7 @@ public enum AppColors {
     /// Warm matte ivory/cream flap card
     public static let flapCardLight = Color.white
     /// Dark charcoal flap card
-    public static let flapCardDark = Color(hex: "1F1E1D")
+    public static let flapCardDark = Color(hex: "262523")
     /// Subtle flap card border stroke
     public static let flapCardBorder = Color(hex: "B1ADA1").opacity(0.35)
     /// Equator seam divider color
@@ -115,7 +117,7 @@ public enum AppColors {
     /// High-contrast mechanical graphite digits
     public static let flapTextDark = Color(hex: "141413")
     /// Candlelight cream digits for dark cards
-    public static let flapTextLight = Color(hex: "F4F3EE")
+    public static let flapTextLight = Color(hex: "E6E3DA")
 
     /// Warm vibrant terracotta accent
     public static let cozyAccent = Color(hex: "C15F3C")
@@ -134,21 +136,23 @@ public enum AppColors {
 
     // MARK: - Claude Code Theme (Dark Appearance)
     /// Claude base charcoal canvas background
-    public static let nightCanvas = Color(hex: "141413")
+    public static let nightCanvas = Color(hex: "1C1B19")
     /// Claude dark stone card surface
-    public static let nightSurface = Color(hex: "1F1E1D")
+    public static let nightSurface = Color(hex: "262523")
     /// Claude elevated chip surface for pills and secondary controls
-    public static let nightSurfaceElevated = Color(hex: "2B2A27")
+    public static let nightSurfaceElevated = Color(hex: "32302D")
     /// Claude subtle stone border rim
-    public static let nightBorder = Color(hex: "383834")
+    public static let nightBorder = Color(hex: "3A3835")
     /// Anthropic Cream primary typography for titles and digits
-    public static let nightTextPrimary = Color(hex: "F4F3EE")
+    public static let nightTextPrimary = Color(hex: "E6E3DA")
     /// Claude muted stone text for secondary captions and subtitles
-    public static let nightTextSecondary = Color(hex: "B1ADA1")
+    public static let nightTextSecondary = Color(hex: "B4B0A5")
     /// Claude subdued stone text for tertiary / placeholder text
-    public static let nightTextTertiary = Color(hex: "7A766B")
+    public static let nightTextTertiary = Color(hex: "928E83")
     /// Claude signature Burnt Orange / Terracotta accent for active pills and buttons
-    public static let nightAccent = Color(hex: "C15F3C")
+    public static let nightAccent = Color(hex: "DD8A68")
+    /// Deeper terracotta for solid fills behind white content
+    public static let nightAccentFill = Color(hex: "B5593A")
     /// Deep burnt orange for gradient endpoints and pressed states
     public static let nightAccentDark = Color(hex: "A84F30")
     /// Claude warm amber for highlights and paused states
@@ -156,11 +160,27 @@ public enum AppColors {
     /// Claude soft muted green for active session pills
     public static let nightSage = Color(hex: "7EC699")
 
+    // MARK: - Dark Shift Tokens (ios-soft-dark-theme)
+    public static let nightMorningAccent = Color(hex: "E8955F")
+    public static let nightMorningBg = Color(hex: "322820")
+    public static let nightMorningBorder = Color(hex: "4A3628")
+    public static let nightAfternoonAccent = Color(hex: "73B4D6")
+    public static let nightAfternoonBg = Color(hex: "212C33")
+    public static let nightAfternoonBorder = Color(hex: "314854")
+    public static let nightBedtimeAccent = Color(hex: "A3A6E8")
+    public static let nightBedtimeBg = Color(hex: "292836")
+    public static let nightBedtimeBorder = Color(hex: "424160")
+    public static let nightFocusAccent = Color(hex: "C09BE0")
+    public static let nightFocusBg = Color(hex: "2E2735")
+    public static let nightFocusBorder = Color(hex: "4A3B59")
+    /// Completed habit card background
+    public static let nightCompletedBg = Color(hex: "253128")
+
     // MARK: - Claude Code Priority Tokens
     /// High priority badge background in Claude Code
-    public static let nightPriorityHighBg = Color(hex: "3A231C")
+    public static let nightPriorityHighBg = Color(hex: "38291F")
     /// High priority badge text in Claude Code
-    public static let nightPriorityHighText = Color(hex: "C15F3C")
+    public static let nightPriorityHighText = Color(hex: "DD8A68")
 
     /// Medium priority badge background in Claude Code
     public static let nightPriorityMediumBg = Color(hex: "3B321D")
@@ -174,7 +194,7 @@ public enum AppColors {
 
     /// Claude Burnt Orange gradient for hero buttons
     public static let nightAccentGradient = LinearGradient(
-        colors: [Color(hex: "C15F3C"), Color(hex: "A84F30")],
+        colors: [nightAccentFill, nightAccentDark],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )

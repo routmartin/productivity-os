@@ -89,7 +89,7 @@ public struct ScheduleEditStepSheet: View {
                                 } label: {
                                     ZStack {
                                         RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .fill(selectedIcon == icon ? AppColors.primary : Color.dynamic(light: Color(hex: "F1F5F9"), dark: AppColors.nightSurfaceElevated))
+                                            .fill(selectedIcon == icon ? AppColors.primaryFill : Color.dynamic(light: Color(hex: "F1F5F9"), dark: AppColors.nightSurfaceElevated))
                                             .frame(height: 44)
 
                                         Image(systemName: icon)

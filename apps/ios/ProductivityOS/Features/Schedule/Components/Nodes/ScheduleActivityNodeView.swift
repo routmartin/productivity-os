@@ -185,7 +185,7 @@ public struct ScheduleActivityNodeView: View {
                         .padding(.vertical, 6)
                         .background(
                             Capsule()
-                                .fill(inFocus ? AppColors.primary : AppColors.primaryTint)
+                                .fill(inFocus ? AppColors.primaryFill : AppColors.primaryTint)
                                 .shadow(color: inFocus ? AppColors.primary.opacity(0.3) : .clear, radius: 4, x: 0, y: 2)
                         )
                         .lineLimit(1)

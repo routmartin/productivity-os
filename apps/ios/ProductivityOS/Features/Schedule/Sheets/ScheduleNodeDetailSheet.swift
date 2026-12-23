@@ -142,7 +142,7 @@ public struct ScheduleNodeDetailSheet: View {
                             .padding(.vertical, 14)
                             .background(
                                 RoundedRectangle(cornerRadius: AppRadius.md)
-                                    .fill(AppColors.primary)
+                                    .fill(AppColors.primaryFill)
                             )
                         }
                         .padding(.top, AppSpacing.sm)
@@ -165,7 +165,7 @@ public struct ScheduleNodeDetailSheet: View {
                             .padding(.vertical, 14)
                             .background(
                                 RoundedRectangle(cornerRadius: AppRadius.md)
-                                    .fill(Color.dynamic(light: Color(hex: "FEF2F2"), dark: Color(hex: "3D2520")))
+                                    .fill(Color.dynamic(light: Color(hex: "FEF2F2"), dark: AppColors.nightPriorityHighBg))
                             )
                         }
                         .padding(.top, AppSpacing.xs)
@@ -255,7 +255,7 @@ public struct ScheduleNodeDetailSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
                     RoundedRectangle(cornerRadius: AppRadius.md)
-                        .fill(isCompletedHabit ? Color.dynamic(light: Color(hex: "F0FDF4"), dark: Color(hex: "1F2E23")) : AppColors.surface)
+                        .fill(isCompletedHabit ? Color.dynamic(light: Color(hex: "F0FDF4"), dark: AppColors.nightCompletedBg) : AppColors.surface)
                         .overlay(
                             RoundedRectangle(cornerRadius: AppRadius.md)
                                 .stroke(isCompletedHabit ? AppColors.success.opacity(0.3) : AppColors.surfaceBorder, lineWidth: 1)
@@ -278,7 +278,7 @@ public struct ScheduleNodeDetailSheet: View {
                 .padding(AppSpacing.md)
                 .background(
                     RoundedRectangle(cornerRadius: AppRadius.md)
-                        .fill(Color.dynamic(light: Color(hex: "FFF7ED"), dark: Color(hex: "2D221C")))
+                        .fill(Color.dynamic(light: Color(hex: "FFF7ED"), dark: AppColors.nightMorningBg))
                 )
             }
         }
@@ -308,7 +308,7 @@ public struct ScheduleNodeDetailSheet: View {
             .padding(AppSpacing.md)
             .background(
                 RoundedRectangle(cornerRadius: AppRadius.md)
-                    .fill(inFocus ? AppColors.primary : AppColors.surface)
+                    .fill(inFocus ? AppColors.primaryFill : AppColors.surface)
                     .overlay(
                         RoundedRectangle(cornerRadius: AppRadius.md)
                             .stroke(inFocus ? AppColors.primary : AppColors.surfaceBorder, lineWidth: 1)
@@ -338,7 +338,7 @@ public struct ScheduleNodeDetailSheet: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: AppRadius.md)
-                .fill(Color.dynamic(light: Color(hex: "F5F3FF"), dark: Color(hex: "222138")))
+                .fill(Color.dynamic(light: Color(hex: "F5F3FF"), dark: AppColors.nightBedtimeBg))
         )
     }
 
@@ -489,7 +489,7 @@ public struct ScheduleNodeDetailSheet: View {
                             RoundedRectangle(cornerRadius: 4)
                                 .fill(
                                     LinearGradient(
-                                        colors: [Color.dynamic(light: Color(hex: "818CF8"), dark: AppColors.nightAccentDark), AppColors.primary],
+                                        colors: [Color.dynamic(light: Color(hex: "818CF8"), dark: AppColors.nightAccentDark), AppColors.primaryFill],
                                         startPoint: .leading,
                                         endPoint: .trailing
                                     )

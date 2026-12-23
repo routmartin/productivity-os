@@ -188,7 +188,7 @@ public struct TaskRowView: View {
             HStack(spacing: 4) {
                 if let project = effectiveProjectName {
                     Circle()
-                        .fill(isDark ? AppColors.nightAccent : AppColors.primary)
+                        .fill(AppColors.primary)
                         .frame(width: 6, height: 6)
                     Text(project)
                         .font(AppTypography.adaptiveTitle(for: project, size: 12, weight: .medium))

@@ -236,7 +236,7 @@ public struct ScheduleView: View {
                             .foregroundStyle(.white)
                             .padding(.horizontal, 16)
                             .padding(.vertical, 8)
-                            .background(Capsule().fill(theme.accent))
+                            .background(Capsule().fill(theme.fill))
                         }
                         .buttonStyle(.plain)
                         .padding(.top, 4)
@@ -378,7 +378,7 @@ public struct ScheduleView: View {
                         .offset(x: 3, y: 3)
 
                     Circle()
-                        .fill(AppColors.primary)
+                        .fill(AppColors.primaryFill)
                         .frame(width: 44, height: 44)
 
                     Circle()
