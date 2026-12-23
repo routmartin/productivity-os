@@ -23,3 +23,6 @@ dist/
 # k6 performance test credentials — never commit real accounts
 scripts/perf/creds.csv
 scripts/perf/creds-*.csv
+
+# Local cookie jars (curl -c)
+cookies.txt
