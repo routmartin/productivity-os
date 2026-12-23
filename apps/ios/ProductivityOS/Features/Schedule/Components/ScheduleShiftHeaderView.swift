@@ -9,11 +9,16 @@ public struct ScheduleShiftTheme: Sendable, Equatable {
     public let darkBackgroundHex: String?
     public let darkBorderHex: String?
     public let darkAccentHex: String?
+    public let eveningAccentHex: String?
 
     /// Accent for text, icons and lines.
     public var accent: Color {
         guard let darkAccentHex else { return fill }
-        return Color.dynamic(light: fill, dark: Color(hex: darkAccentHex))
+        return Color.dynamic(
+            light: fill,
+            dark: Color(hex: darkAccentHex),
+            evening: eveningAccentHex.map { Color(hex: $0) }
+        )
     }
     /// Accent for solid surfaces carrying white content, the same in both appearances.
     public var fill: Color { Color(hex: accentHex) }
@@ -37,7 +42,8 @@ public struct ScheduleShiftTheme: Sendable, Equatable {
         borderHex: String,
         darkBackgroundHex: String? = nil,
         darkBorderHex: String? = nil,
-        darkAccentHex: String? = nil
+        darkAccentHex: String? = nil,
+        eveningAccentHex: String? = nil
     ) {
         self.icon = icon
         self.accentHex = accentHex
@@ -46,6 +52,7 @@ public struct ScheduleShiftTheme: Sendable, Equatable {
         self.darkBackgroundHex = darkBackgroundHex
         self.darkBorderHex = darkBorderHex
         self.darkAccentHex = darkAccentHex
+        self.eveningAccentHex = eveningAccentHex
     }
 
     public static func theme(for phaseId: SchedulePhaseId) -> ScheduleShiftTheme {
@@ -58,7 +65,8 @@ public struct ScheduleShiftTheme: Sendable, Equatable {
                 borderHex: "FDBA74",
                 darkBackgroundHex: "322820",
                 darkBorderHex: "4A3628",
-                darkAccentHex: "E8955F"
+                darkAccentHex: "E8955F",
+                eveningAccentHex: "9A3F0A"
             )
         case .afternoon:
             return ScheduleShiftTheme(
@@ -68,7 +76,8 @@ public struct ScheduleShiftTheme: Sendable, Equatable {
                 borderHex: "7DD3FC",
                 darkBackgroundHex: "212C33",
                 darkBorderHex: "314854",
-                darkAccentHex: "73B4D6"
+                darkAccentHex: "73B4D6",
+                eveningAccentHex: "05587F"
             )
         case .bedtime:
             return ScheduleShiftTheme(
@@ -78,7 +87,8 @@ public struct ScheduleShiftTheme: Sendable, Equatable {
                 borderHex: "A5B4FC",
                 darkBackgroundHex: "292836",
                 darkBorderHex: "424160",
-                darkAccentHex: "A3A6E8"
+                darkAccentHex: "A3A6E8",
+                eveningAccentHex: "3A30A8"
             )
         case .deepFocus:
             return ScheduleShiftTheme(
@@ -88,7 +98,8 @@ public struct ScheduleShiftTheme: Sendable, Equatable {
                 borderHex: "E9D5FF",
                 darkBackgroundHex: "2E2735",
                 darkBorderHex: "4A3B59",
-                darkAccentHex: "C09BE0"
+                darkAccentHex: "C09BE0",
+                eveningAccentHex: "6D25AD"
             )
         }
     }

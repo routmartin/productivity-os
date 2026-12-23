@@ -5,11 +5,32 @@ import UIKit
 import AppKit
 #endif
 
+#if canImport(UIKit)
+/// Cozy Night on iOS: the light theme on warm, dimmed paper.
+public struct EveningPaperTrait: UITraitDefinition {
+    public static let defaultValue = false
+    public static let affectsColorAppearance = true
+}
+
+private extension UIColor {
+    /// Multiplies by a warm paper tone, so white becomes cream and every light colour dims with it.
+    var onEveningPaper: UIColor {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        getRed(&r, green: &g, blue: &b, alpha: &a)
+        return UIColor(red: r * 0.94, green: g * 0.915, blue: b * 0.865, alpha: a)
+    }
+}
+#endif
+
 extension Color {
-    public static func dynamic(light: Color, dark: Color) -> Color {
+    /// - Parameter evening: replaces the dimmed `light` colour where dimming alone reads poorly.
+    public static func dynamic(light: Color, dark: Color, evening: Color? = nil) -> Color {
         #if canImport(UIKit)
         return Color(uiColor: UIColor { traitCollection in
-            traitCollection.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
+            if traitCollection[EveningPaperTrait.self] {
+                return evening.map { UIColor($0) } ?? UIColor(light).onEveningPaper
+            }
+            return traitCollection.userInterfaceStyle == .dark ? UIColor(dark) : UIColor(light)
         })
         #elseif canImport(AppKit)
         return Color(nsColor: NSColor(name: nil) { appearance in

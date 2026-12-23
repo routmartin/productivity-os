@@ -151,7 +151,7 @@ public struct FocusCompletionView: View {
         let isSelected = reflection == option
         let chipBg = isSelected
             ? (isDark ? AppColors.nightAccent.opacity(0.2) : AppColors.primaryTint)
-            : (isDark ? AppColors.nightSurface : Color.white)
+            : (isDark ? AppColors.nightSurface : AppColors.surface)
         let chipBorder = isSelected
             ? (isDark ? AppColors.nightAccent : AppColors.primary)
             : (isDark ? AppColors.nightBorder : AppColors.surfaceBorder)

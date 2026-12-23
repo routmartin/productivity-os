@@ -45,66 +45,70 @@ public struct ScheduleEditStepSheet: View {
     public var body: some View {
         NavigationStack {
             Form {
-                Section("Phase") {
-                    Picker("Target Phase", selection: $selectedPhase) {
-                        ForEach(SchedulePhaseId.allCases, id: \.self) { phase in
-                            Text(phase.defaultTitle).tag(phase)
-                        }
-                    }
-                }
-
-                Section("Details") {
-                    TextField("Title", text: $title)
-
-                    TextField("Subtitle (optional)", text: $subtitle)
-
-                    TextField("Scheduled Time (e.g. 09:30)", text: $timeSlot)
-                }
-
-                Section("Duration") {
-                    Picker("Duration", selection: $selectedDuration) {
-                        ForEach(durationOptions, id: \.self) { minutes in
-                            Text("\(minutes) min").tag(minutes)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                }
-
-                Section("Protocol Notes") {
-                    TextField("Protocol notes or execution details", text: $notes, axis: .vertical)
-                        .lineLimit(3...6)
-                }
-
-                if node.type == .habit {
-                    Section("Habit Icon") {
-                        LazyVGrid(
-                            columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4),
-                            spacing: 10
-                        ) {
-                            ForEach(habitIcons, id: \.self) { icon in
-                                Button {
-                                    withAnimation(AppMotion.micro) {
-                                        selectedIcon = icon
-                                    }
-                                } label: {
-                                    ZStack {
-                                        RoundedRectangle(cornerRadius: 10, style: .continuous)
-                                            .fill(selectedIcon == icon ? AppColors.primaryFill : Color.dynamic(light: Color(hex: "F1F5F9"), dark: AppColors.nightSurfaceElevated))
-                                            .frame(height: 44)
-
-                                        Image(systemName: icon)
-                                            .font(.system(size: 18, weight: .semibold))
-                                            .foregroundStyle(selectedIcon == icon ? .white : AppColors.textPrimary)
-                                    }
-                                    .contentShape(Rectangle())
-                                }
-                                .buttonStyle(.borderless)
+                Group {
+                    Section("Phase") {
+                        Picker("Target Phase", selection: $selectedPhase) {
+                            ForEach(SchedulePhaseId.allCases, id: \.self) { phase in
+                                Text(phase.defaultTitle).tag(phase)
                             }
                         }
-                        .padding(.vertical, 6)
+                    }
+
+                    Section("Details") {
+                        TextField("Title", text: $title)
+
+                        TextField("Subtitle (optional)", text: $subtitle)
+
+                        TextField("Scheduled Time (e.g. 09:30)", text: $timeSlot)
+                    }
+
+                    Section("Duration") {
+                        Picker("Duration", selection: $selectedDuration) {
+                            ForEach(durationOptions, id: \.self) { minutes in
+                                Text("\(minutes) min").tag(minutes)
+                            }
+                        }
+                        .pickerStyle(.menu)
+                    }
+
+                    Section("Protocol Notes") {
+                        TextField("Protocol notes or execution details", text: $notes, axis: .vertical)
+                            .lineLimit(3...6)
+                    }
+
+                    if node.type == .habit {
+                        Section("Habit Icon") {
+                            LazyVGrid(
+                                columns: Array(repeating: GridItem(.flexible(), spacing: 10), count: 4),
+                                spacing: 10
+                            ) {
+                                ForEach(habitIcons, id: \.self) { icon in
+                                    Button {
+                                        withAnimation(AppMotion.micro) {
+                                            selectedIcon = icon
+                                        }
+                                    } label: {
+                                        ZStack {
+                                            RoundedRectangle(cornerRadius: 10, style: .continuous)
+                                                .fill(selectedIcon == icon ? AppColors.primaryFill : Color.dynamic(light: Color(hex: "F1F5F9"), dark: AppColors.nightSurfaceElevated))
+                                                .frame(height: 44)
+
+                                            Image(systemName: icon)
+                                                .font(.system(size: 18, weight: .semibold))
+                                                .foregroundStyle(selectedIcon == icon ? .white : AppColors.textPrimary)
+                                        }
+                                        .contentShape(Rectangle())
+                                    }
+                                    .buttonStyle(.borderless)
+                                }
+                            }
+                            .padding(.vertical, 6)
+                        }
                     }
                 }
+                .listRowBackground(AppColors.surface)
             }
+            .appFormBackground()
             .navigationTitle("Edit Step")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)

@@ -9,6 +9,15 @@ import AppKit
 
 final class AppThemeTests: XCTestCase {
 
+    /// Cozy Night is dimmed paper on iOS and stays dark on macOS.
+    private var cozyNightScheme: ColorScheme {
+        #if canImport(UIKit)
+        return .light
+        #else
+        return .dark
+        #endif
+    }
+
     private var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone.current
@@ -48,7 +57,7 @@ final class AppThemeTests: XCTestCase {
 
     func testColorSchemeMapping() {
         XCTAssertEqual(AppTheme.light.colorScheme, .light)
-        XCTAssertEqual(AppTheme.cozyNight.colorScheme, .dark)
+        XCTAssertEqual(AppTheme.cozyNight.colorScheme, cozyNightScheme)
         XCTAssertNil(AppTheme.automatic.colorScheme, "Automatic must be resolved against a date")
         XCTAssertNil(AppTheme.system.colorScheme, "System theme must return nil so SwiftUI follows the OS setting")
     }
@@ -64,7 +73,7 @@ final class AppThemeTests: XCTestCase {
         XCTAssertEqual(AppTheme.automatic.resolvedTheme(at: date(hour: 0, minute: 0), calendar: cal), .cozyNight)
 
         XCTAssertEqual(AppTheme.automatic.resolvedColorScheme(at: date(hour: 8, minute: 0), calendar: cal), .light)
-        XCTAssertEqual(AppTheme.automatic.resolvedColorScheme(at: date(hour: 20, minute: 0), calendar: cal), .dark)
+        XCTAssertEqual(AppTheme.automatic.resolvedColorScheme(at: date(hour: 20, minute: 0), calendar: cal), cozyNightScheme)
 
         // Explicit choices are never overridden by the clock.
         XCTAssertEqual(AppTheme.light.resolvedTheme(at: date(hour: 23, minute: 0), calendar: cal), .light)
@@ -95,7 +104,7 @@ final class AppThemeTests: XCTestCase {
     #if canImport(UIKit)
     func testUserInterfaceStyleMapping() {
         XCTAssertEqual(AppTheme.light.userInterfaceStyle, .light)
-        XCTAssertEqual(AppTheme.cozyNight.userInterfaceStyle, .dark)
+        XCTAssertEqual(AppTheme.cozyNight.userInterfaceStyle, .light)
         XCTAssertEqual(AppTheme.automatic.userInterfaceStyle, .unspecified)
         XCTAssertEqual(
             AppTheme.automatic.resolvedUserInterfaceStyle(at: date(hour: 8, minute: 0), calendar: calendar),
@@ -103,7 +112,7 @@ final class AppThemeTests: XCTestCase {
         )
         XCTAssertEqual(
             AppTheme.automatic.resolvedUserInterfaceStyle(at: date(hour: 20, minute: 0), calendar: calendar),
-            .dark
+            .light
         )
         XCTAssertEqual(AppTheme.system.userInterfaceStyle, .unspecified)
     }
@@ -217,6 +226,50 @@ final class AppThemeTests: XCTestCase {
     func testSoftDarkAccentFillCarriesWhiteContent() {
         XCTAssertGreaterThanOrEqual(darkContrast(.white, on: AppColors.primaryFill), 4.5, "AC-003")
     }
+
+    #if canImport(UIKit)
+    private func evening(_ color: Color) -> UIColor {
+        UIColor(color).resolvedColor(with: UITraitCollection { $0[EveningPaperTrait.self] = true })
+    }
+
+    private func contrast(_ foreground: UIColor, _ background: UIColor) -> Double {
+        func luminance(_ color: UIColor) -> Double {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            color.getRed(&r, green: &g, blue: &b, alpha: &a)
+            let linear = [r, g, b].map { c -> Double in
+                let v = Double(c)
+                return v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2]
+        }
+        let values = [luminance(foreground), luminance(background)].sorted()
+        return (values[1] + 0.05) / (values[0] + 0.05)
+    }
+
+    func testEveningPaperDimsWhiteToCream() {
+        var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+        evening(AppColors.surface).getRed(&r, green: &g, blue: &b, alpha: &a)
+        XCTAssertLessThan(r, 0.96, "AC-005")
+        XCTAssertGreaterThan(r, g, "AC-005 warm")
+        XCTAssertGreaterThan(g, b, "AC-005 warm")
+    }
+
+    func testEveningPaperTextContrast() {
+        var pairs: [(String, Color, Color)] = [
+            ("primary text", AppColors.textPrimary, AppColors.surface),
+            ("secondary", AppColors.textSecondary, AppColors.surface),
+            ("tertiary", AppColors.textTertiary, AppColors.surface),
+            ("accent", AppColors.primary, AppColors.surface),
+        ]
+        for phaseId in SchedulePhaseId.allCases {
+            let theme = phaseId.shiftTheme
+            pairs.append(("\(phaseId) label", theme.accent, theme.background))
+        }
+        for (name, foreground, background) in pairs {
+            XCTAssertGreaterThanOrEqual(contrast(evening(foreground), evening(background)), 4.5, "AC-006 \(name)")
+        }
+    }
+    #endif
 
     func testClaudeApproachableCozyColorTokens() {
         XCTAssertEqual(AppColors.cozyCanvasLight, Color(hex: "F4F3EE"))

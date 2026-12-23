@@ -50,6 +50,7 @@ public struct DevAPIRequestLogView: View {
                             .contentShape(Rectangle())
                             .onTapGesture { selectedEntry = entry }
                             .listRowSeparatorTint(AppColors.surfaceBorder)
+                            .listRowBackground(AppColors.surface)
                             .listRowInsets(EdgeInsets(
                                 top: AppSpacing.xs,
                                 leading: AppSpacing.md,

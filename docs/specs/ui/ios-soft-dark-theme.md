@@ -13,6 +13,15 @@ A softer dark appearance that is comfortable to read and still looks like the
 same app as the light theme.
 
 ## Behavior
+
+### Cozy Night on iOS: evening paper *(amended)*
+- The light theme drawn on warm, dimmed paper: dark text, cream cards, the
+  same layout and hue families. Secondary, tertiary, accent and shift-label
+  text use darker shades so they stay readable on the dimmed background.
+- This applies to the Cozy Night choice and to Automatic between 7 PM and 7 AM.
+- Pop-up forms and list rows use the app's surfaces, never system white.
+
+### Dark appearance (System theme in iOS dark mode, and macOS)
 - Canvas and surfaces are warm charcoal, lifted from near-black.
 - Text is a dimmed warm off-white.
 - Accent and shift colours keep the light theme's hue families, in lighter,
@@ -51,9 +60,24 @@ Given the light appearance
 When any screen is shown
 Then its colours are unchanged.
 
+### AC-005
+Given Cozy Night on iOS
+When a light surface is drawn
+Then it is a dimmed, warm cream rather than white.
+
+### AC-006
+Given Cozy Night on iOS
+When primary, secondary, tertiary, accent or shift-label text is drawn on its background
+Then its contrast is at least 4.5:1.
+
 ## Out of Scope
 Live Activity widget colours, the web app, layout changes, the system tab bar
 material.
 
 ## Change History
 - 2026-12-23: Created and approved.
+- 2026-12-23: Cozy Night on iOS changed from the soft dark appearance to
+  evening paper (AC-005, AC-006 added). The soft dark colours were still hard
+  to read and focus on. AC-001 to AC-003 now cover the dark appearance only.
+- 2026-12-23: Fixed system white showing in the request log list and the
+  add step, edit step and edit task forms (AC-005).

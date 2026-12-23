@@ -35,7 +35,7 @@ public struct FocusPreparationView: View {
                             .font(.system(size: 14, weight: .bold))
                             .foregroundStyle(isDark ? AppColors.flapTextLight : AppColors.textPrimary)
                             .frame(width: 36, height: 36)
-                            .background(isDark ? AppColors.nightSurfaceElevated : Color.white)
+                            .background(isDark ? AppColors.nightSurfaceElevated : AppColors.surface)
                             .clipShape(Circle())
                             .shadow(color: Color.black.opacity(isDark ? 0.2 : 0.06), radius: 6, x: 0, y: 2)
                     }

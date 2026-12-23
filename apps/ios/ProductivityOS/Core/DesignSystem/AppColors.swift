@@ -9,6 +9,8 @@ public enum AppColors {
     public static let canvasSecondary = Color.dynamic(light: Color(hex: "EBE9E1"), dark: nightSurfaceElevated)
     /// Light Warm Ivory Cream surface in light mode, Claude dark stone card surface in dark mode
     public static let surface = Color.dynamic(light: Color.white, dark: nightSurface)
+    /// Behind `Form` sections. Light value matches the iOS grouped background.
+    public static let formCanvas = Color.dynamic(light: Color(hex: "F2F2F7"), dark: nightCanvas)
     /// Subtle warm stone card border stroke rim
     public static let surfaceBorder = Color.dynamic(light: Color(hex: "B1ADA1").opacity(0.35), dark: nightBorder)
     /// Clean high-contrast card surface for focal content
@@ -16,7 +18,7 @@ public enum AppColors {
     
     // MARK: - Brand & Accents
     /// Primary vibrant terracotta accent in light mode, Claude Burnt Orange in dark mode
-    public static let primary = Color.dynamic(light: Color(hex: "C15F3C"), dark: nightAccent)
+    public static let primary = Color.dynamic(light: Color(hex: "C15F3C"), dark: nightAccent, evening: Color(hex: "9C4526"))
     /// Deeper terracotta for pressed/active states
     public static let primaryDark = Color.dynamic(light: Color(hex: "A84F30"), dark: nightAccentDark)
     /// Soft terracotta wash for badges, subtle backgrounds, and pill indicators
@@ -37,9 +39,9 @@ public enum AppColors {
     /// Warm Near-Black Charcoal primary high-contrast text color
     public static let textPrimary = Color.dynamic(light: Color(hex: "141413"), dark: nightTextPrimary)
     /// Muted Graphite secondary medium-contrast text color
-    public static let textSecondary = Color.dynamic(light: Color(hex: "6E6A62"), dark: nightTextSecondary)
+    public static let textSecondary = Color.dynamic(light: Color(hex: "6E6A62"), dark: nightTextSecondary, evening: Color(hex: "545046"))
     /// Subdued Sand Gray tertiary / placeholder text color
-    public static let textTertiary = Color.dynamic(light: Color(hex: "B1ADA1"), dark: nightTextTertiary)
+    public static let textTertiary = Color.dynamic(light: Color(hex: "B1ADA1"), dark: nightTextTertiary, evening: Color(hex: "6E695E"))
     
     // MARK: - Priority Pills (Approved Design Reference)
     /// High priority badge background (warm terracotta wash in light, Claude deep red in dark)
@@ -198,4 +200,17 @@ public enum AppColors {
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
+}
+
+extension View {
+    /// Paints a `Form` with app colours, so evening paper can dim it; the system
+    /// backgrounds stay white. Pair with `.listRowBackground(AppColors.surface)`.
+    func appFormBackground() -> some View {
+        #if os(iOS)
+        scrollContentBackground(.hidden)
+            .background(AppColors.formCanvas.ignoresSafeArea())
+        #else
+        self
+        #endif
+    }
 }

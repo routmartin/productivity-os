@@ -31,7 +31,12 @@ public enum AppTheme: String, CaseIterable, Identifiable, Codable {
         case .light:
             return .light
         case .cozyNight:
+            // iOS draws Cozy Night as the light theme on dimmed paper; macOS keeps the dark one.
+            #if canImport(UIKit)
+            return .light
+            #else
             return .dark
+            #endif
         case .automatic, .system:
             return nil
         }
@@ -84,7 +89,7 @@ public enum AppTheme: String, CaseIterable, Identifiable, Codable {
         case .light:
             return .light
         case .cozyNight:
-            return .dark
+            return .light
         case .automatic, .system:
             return .unspecified
         }
@@ -109,6 +114,7 @@ public enum AppTheme: String, CaseIterable, Identifiable, Codable {
             guard let windowScene = scene as? UIWindowScene else { continue }
             for window in windowScene.windows {
                 window.overrideUserInterfaceStyle = style
+                window.traitOverrides[EveningPaperTrait.self] = resolvedTheme(at: date, calendar: calendar) == .cozyNight
             }
         }
         #endif
