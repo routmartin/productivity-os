@@ -26,35 +26,63 @@ public enum BedtimeCalculator {
         }
     }
 
+    /// Bedtime shifts only when the unfinished habits and tasks, started now,
+    /// would end after the target (Spec AC-004). An item whose time slot has
+    /// already ended counts as skipped.
+    ///
+    /// - Parameter nowMinutes: Minutes since midnight, or `nil` when the schedule
+    ///   is not today's, which never shows a shift.
     public static func calculate(
         targetBedtime: String = "22:30",
-        nodes: [ScheduleNode]
+        nodes: [ScheduleNode],
+        nowMinutes: Int?
     ) -> Result {
-        let habitNodes = nodes.filter { $0.type == .habit }
-        let taskNodes = nodes.filter { $0.type == .task }
-
-        let pendingHabits = habitNodes.filter { !($0.completed ?? false) }.count
-        let incompleteTasks = taskNodes.filter { ($0.completedMinutes ?? 0) < ($0.totalMinutes ?? 60) }.count
-
-        var overflow = 0
-        if pendingHabits > 0 || incompleteTasks > 0 {
-            overflow = min(45, (pendingHabits + incompleteTasks) * 15)
-        }
+        let remaining = nodes
+            .filter { !hasEnded($0, by: nowMinutes) }
+            .reduce(0) { $0 + remainingMinutes(of: $1) }
 
         let parts = targetBedtime.split(separator: ":").compactMap { Int($0) }
         let targetHour = parts.indices.contains(0) ? parts[0] : 22
         let targetMinute = parts.indices.contains(1) ? parts[1] : 30
+        let target = targetHour * 60 + targetMinute
 
-        let totalTargetMinutes = targetHour * 60 + targetMinute + overflow
-        let projectedHour = (totalTargetMinutes / 60) % 24
-        let projectedMinute = totalTargetMinutes % 60
+        var overflow = 0
+        if let nowMinutes, remaining > 0 {
+            overflow = max(0, nowMinutes + remaining - target)
+        }
 
-        let formattedTime = String(format: "%02d:%02d", projectedHour, projectedMinute)
+        let projected = target + overflow
+        let formattedTime = String(format: "%02d:%02d", (projected / 60) % 24, projected % 60)
 
         return Result(
             overflowMinutes: overflow,
             projectedBedtime: formattedTime,
             targetBedtime: targetBedtime
         )
+    }
+
+    /// Items without a readable "HH:mm" time never end.
+    private static func hasEnded(_ node: ScheduleNode, by nowMinutes: Int?) -> Bool {
+        guard let nowMinutes, let time = node.time ?? node.targetTime else { return false }
+        let parts = time.split(separator: ":").compactMap { Int($0) }
+        guard parts.count == 2 else { return false }
+        return parts[0] * 60 + parts[1] + plannedMinutes(of: node) <= nowMinutes
+    }
+
+    private static func plannedMinutes(of node: ScheduleNode) -> Int {
+        node.type == .task
+            ? node.totalMinutes ?? node.durationMinutes ?? 60
+            : node.durationMinutes ?? 15
+    }
+
+    private static func remainingMinutes(of node: ScheduleNode) -> Int {
+        switch node.type {
+        case .habit:
+            return (node.completed ?? false) ? 0 : plannedMinutes(of: node)
+        case .task:
+            return max(0, plannedMinutes(of: node) - (node.completedMinutes ?? 0))
+        default:
+            return 0
+        }
     }
 }

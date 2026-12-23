@@ -28,12 +28,16 @@ public final class ScheduleViewModel {
     public private(set) var currentDate: Date = Date()
 
     private let scheduleService: ScheduleServicing
+    private let now: () -> Date
 
     public init(
         scheduleService: ScheduleServicing = ScheduleService.shared,
-        initialGraph: ScheduleGraph? = nil
+        initialGraph: ScheduleGraph? = nil,
+        now: @escaping () -> Date = Date.init
     ) {
         self.scheduleService = scheduleService
+        self.now = now
+        self.currentDate = now()
         if let initialGraph {
             self.graph = initialGraph
             self.loadState = .loaded
@@ -146,6 +150,7 @@ public final class ScheduleViewModel {
         // Show the saved copy while the network request is in flight.
         if graph == nil, let cached = await scheduleService.cachedSchedule(for: date) {
             graph = cached
+            recalculateBedtime()
         }
         do {
             let loadedGraph = try await scheduleService.loadSchedule(for: date)
@@ -248,15 +253,9 @@ public final class ScheduleViewModel {
             }
         }
 
-        g.projectedBedtime = response.projectedBedtime
-        g.overflowMinutes = response.overflowMinutes
-
-        if let bedtimeIdx = g.nodes.firstIndex(where: { $0.type == .anchor && $0.anchorKind == "bedtime" }) {
-            g.nodes[bedtimeIdx].overflowMinutes = response.overflowMinutes
-            g.nodes[bedtimeIdx].projectedTime = response.projectedBedtime
-        }
-
         self.graph = g
+        // The server's estimate ignores the clock, so work it out here.
+        recalculateBedtime()
     }
 
     // Spec AC-003: Native Activity Execution State
@@ -697,7 +696,17 @@ public final class ScheduleViewModel {
 
     public func recalculateBedtime() {
         guard var g = graph else { return }
-        let result = BedtimeCalculator.calculate(targetBedtime: g.targetBedtime, nodes: g.nodes)
+        let current = now()
+        let calendar = Calendar.current
+        let time = calendar.dateComponents([.hour, .minute], from: current)
+        let nowMinutes = calendar.isDate(currentDate, inSameDayAs: current)
+            ? (time.hour ?? 0) * 60 + (time.minute ?? 0)
+            : nil
+        let result = BedtimeCalculator.calculate(
+            targetBedtime: g.targetBedtime,
+            nodes: g.nodes,
+            nowMinutes: nowMinutes
+        )
         g.overflowMinutes = result.overflowMinutes
         g.projectedBedtime = result.projectedBedtime
 

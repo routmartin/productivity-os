@@ -69,6 +69,13 @@ public struct ScheduleView: View {
                         scrollToActivePhase(proxy: scrollProxy)
                     }
                 }
+                .task {
+                    // The bedtime estimate depends on the clock, so keep it current.
+                    while !Task.isCancelled {
+                        viewModel.recalculateBedtime()
+                        try? await Task.sleep(nanoseconds: 60_000_000_000)
+                    }
+                }
                 .onChange(of: viewModel.phases.isEmpty) { _, isEmpty in
                     if !isEmpty {
                         Task { @MainActor in

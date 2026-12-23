@@ -634,7 +634,8 @@ public final class ScheduleService: ScheduleServicing {
             ScheduleEdge(id: "e-tea-bed", fromNodeId: "habit-winddown", toNodeId: "anchor-bedtime", type: .sequential, active: false)
         ]
 
-        let initialCalc = BedtimeCalculator.calculate(targetBedtime: "22:30", nodes: nodes)
+        // The view model works out the shift from the clock once this is on screen.
+        let initialCalc = BedtimeCalculator.calculate(targetBedtime: "22:30", nodes: nodes, nowMinutes: nil)
 
         return ScheduleGraph(
             date: dateString,

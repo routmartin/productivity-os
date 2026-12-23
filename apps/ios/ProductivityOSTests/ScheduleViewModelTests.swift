@@ -70,6 +70,27 @@ final class ScheduleViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.nodes.count, saved.nodes.count)
     }
 
+    func testBedtimeShiftFollowsTheClockAndOnlyAppliesToToday() throws {
+        let calendar = Calendar.current
+        var clock = try XCTUnwrap(calendar.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 9)))
+        var graph = ScheduleService.createSampleBlueprint(for: "2026-11-12")
+        graph.nodes = [
+            ScheduleNode(id: "late", type: .task, phase: .bedtime, title: "Late work", time: "22:00", completedMinutes: 0, totalMinutes: 90)
+        ]
+        let viewModel = ScheduleViewModel(initialGraph: graph, now: { clock })
+
+        viewModel.recalculateBedtime()
+        XCTAssertEqual(viewModel.overflowMinutes, 0)
+
+        clock = try XCTUnwrap(calendar.date(bySettingHour: 22, minute: 0, second: 0, of: clock))
+        viewModel.recalculateBedtime()
+        XCTAssertEqual(viewModel.overflowMinutes, 60)
+
+        clock = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: clock))
+        viewModel.recalculateBedtime()
+        XCTAssertEqual(viewModel.overflowMinutes, 0)
+    }
+
     func testDefaultLayoutIsJourney() {
         let viewModel = makeViewModel()
         XCTAssertEqual(viewModel.activeLayout, .journey)

@@ -193,6 +193,12 @@ All visual layouts render from the same underlying daily activity graph for a gi
 - **When** the sum of remaining activity durations and scheduled habits pushes expected completion past 23:20 (e.g. 23:50 or 00:05 next day),
 - **Then** the Bedtime terminus node displays the projected time (e.g. `23:50` or `00:05`) with an amber warning badge and delta (e.g. `+30m` or `+45m`).
 
+*Clarification:* expected completion is the current time plus the remaining
+minutes of unfinished habits and activities. An item whose time slot has
+already ended counts as skipped and is left out. The delta is the real amount past
+the target, with no cap. A schedule for another day shows no delta. The iOS app
+works this out itself and refreshes it while the screen is open.
+
 ### AC-005: Habit Stacking Edge Illumination
 - **Given** Habit A is linked as a prerequisite to Habit B in the Morning Activation phase,
 - **When** Habit A is marked complete,
@@ -319,3 +325,4 @@ All visual layouts render from the same underlying daily activity graph for a gi
 - **2026-11-12:** Added step update requirement, anchor immutability protection, phase reassignment, and user isolation acceptance criteria (AC-010, AC-011, AC-012, AC-013).
 - **2026-11-18:** *(Amended)* Retired Central Spine Layout and Swimlane Matrix Layout on web per user directive (iOS application retained unchanged). Established Serpentine Journey Layout as the single, canonical schedule link-map projection on web. Amended AC-001 to render Serpentine Journey directly without a layout switcher and migrate legacy stored layout preferences in localStorage. Updated AC-003, AC-007, AC-010, and AC-012 to remove multi-layout references.
 - **2026-11-18:** *(Amended)* Replaced generic blueprint with user's personal habit-based schedule: calibrated circadian anchors (Wake `06:20`, Bedtime `23:20`), repartitioned 4 circadian phase windows (Morning `06:20–10:00`, Deep Focus `10:00–12:00`, Afternoon `12:00–18:30`, Bedtime `20:00–23:20`), established 15 baseline habits initialized as uncompleted (`completed = false`, `streak = 0`), and eliminated hardcoded fake task and recharge entries (`seedDefaultEntriesForDate`). Updated AC-004, amended AC-009, updated AC-011 anchor times, and added AC-014.
+- **2026-12-23:** *(Clarification)* AC-004 spelled out for iOS. It added 15 minutes per unfinished item, up to 45, whatever the time, so it warned all day. The API and web still use that rule.
